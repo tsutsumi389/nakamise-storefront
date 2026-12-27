@@ -37,6 +37,7 @@ section { margin-top: var(--section); }
 .button:hover { background: #3a3a40; }
 .button.quiet { background: var(--soft); color: var(--ink); }
 .button.quiet:hover { background: var(--line); }
+.button.small { min-height: 44px; padding-inline: 20px; font-size: var(--text-s); }
 .empty { display: grid; justify-items: center; gap: var(--gap-m); padding: clamp(48px, 9vw, 112px) var(--gap-l); background: var(--soft); border-radius: var(--round-l); text-align: center; }
 .empty p { margin: 0; max-width: 34em; color: var(--mute); }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -46,6 +47,9 @@ section { margin-top: var(--section); }
 .text { white-space: pre-wrap; margin: 0; max-width: 42em; }
 
 .done { margin: 0; padding: 14px 20px; border-radius: var(--round-m); background: var(--soft); font-weight: 700; }
+.added { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px var(--gap-m); }
+.head + .added { margin-bottom: var(--gap-l); }
+.added .button.quiet { background: var(--ground); }
 .error { margin: 4px 0 0; color: var(--brand-deep); font-size: var(--text-s); font-weight: 700; }
 .sub { margin: 0; color: var(--mute); font-size: var(--text-s); font-weight: 400; }
 .link { padding: 8px 4px; border: 0; background: none; color: var(--mute); font: inherit; font-size: var(--text-s); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -104,23 +108,24 @@ section { margin-top: var(--section); }
 .search button:hover { background: var(--brand); }
 @media (min-width: 720px) { .bar { position: sticky; top: 0; z-index: 2; } }
 
-.mine { display: flex; align-items: center; gap: var(--gap-m); }
+.mine { display: flex; align-items: center; gap: 4px; }
 .mine > a, .mine button { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-s); font-weight: 700; text-decoration: none; }
 .mine button { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
 .mine > a:hover, .mine button:hover { text-decoration: underline; }
 .menu { position: relative; }
-.menu summary { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; list-style: none; cursor: pointer; }
+.menu summary { list-style: none; cursor: pointer; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu summary:hover, .menu[open] summary { background: var(--soft); }
-.menu summary[data-unread]::after { content: ""; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border: 2px solid var(--ground); border-radius: 50%; background: var(--brand); box-sizing: content-box; }
-.menu > div { position: absolute; z-index: 3; top: 52px; right: 0; width: 220px; padding: 12px; border-radius: var(--round-m); background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); }
+.menu summary[data-unread]::after { content: ""; position: absolute; top: 2px; right: 14px; width: 10px; height: 10px; border: 2px solid var(--ground); border-radius: 50%; background: var(--brand); box-sizing: content-box; }
+.menu > div { position: absolute; z-index: 3; top: 60px; right: 0; width: 220px; padding: 12px; border-radius: var(--round-m); background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); }
 .menu > div > .sub { padding: 4px 12px 8px; }
 .menu a, .menu button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--round-s); background: none; color: inherit; font: inherit; font-size: var(--text-s); font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
 .menu a:hover, .menu button:hover { background: var(--soft); text-decoration: none; }
 .menu form { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
-.cart-link { position: relative; justify-content: center; width: 44px; border-radius: 50%; }
-.cart-link:hover { background: var(--soft); }
-.count { position: absolute; top: 0; right: -4px; min-width: 20px; padding-inline: 5px; border-radius: var(--round-full); background: var(--brand); color: var(--on-brand); font-size: 0.75rem; line-height: 20px; text-align: center; }
+.mine > a.cart-link, .mine > a.login-link, .menu summary { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; min-width: 60px; height: 52px; border-radius: var(--round-s); text-decoration: none; }
+.mine > a.cart-link:hover, .mine > a.login-link:hover { background: var(--soft); text-decoration: none; }
+.caption { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.count { position: absolute; top: 0; right: 8px; min-width: 20px; padding-inline: 5px; border-radius: var(--round-full); background: var(--brand); color: var(--on-brand); font-size: 0.75rem; line-height: 20px; text-align: center; }
 
 /* トップの大きな絵 */
 .hero {
@@ -145,6 +150,7 @@ section { margin-top: var(--section); }
   transition: background var(--ease);
 }
 .chips a:hover { background: var(--line); }
+.account { margin-bottom: var(--gap-l); }
 .chips a[aria-current] { background: var(--ink); color: var(--ground); font-weight: 700; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-m) var(--gap-l); margin-bottom: var(--gap-l); }
 .head h2 { font-size: var(--text-xl); }
@@ -155,6 +161,9 @@ section { margin-top: var(--section); }
 .filters summary::-webkit-details-marker { display: none; }
 .filters summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .filters [open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.active { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-s); }
+.active a:not(.link) { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 18px; border-radius: var(--round-full); background: var(--ink); color: var(--ground); font-size: var(--text-s); font-weight: 700; text-decoration: none; }
+.active a:not(.link):hover { background: #3a3a40; }
 .filter { display: flex; flex-wrap: wrap; align-items: end; gap: 20px var(--gap-l); margin-top: 12px; padding: 20px 24px; border-radius: var(--round-m); background: var(--soft); }
 .filter legend { margin-bottom: 6px; font-size: var(--text-s); }
 .filter .range { font-size: var(--text-s); white-space: nowrap; }
@@ -218,6 +227,7 @@ section { margin-top: var(--section); }
 .stock[data-level="none"] { color: var(--mute); }
 .skus label:has([data-level="none"]) { background: var(--soft); border-color: transparent; color: var(--mute); cursor: default; }
 
+.only { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--gap-m); margin: 0; }
 .buy { display: flex; gap: 12px; }
 .buy .button { flex: 1; }
 .quantity { display: inline-flex; align-items: center; gap: 10px; font-size: var(--text-s); white-space: nowrap; }
@@ -226,6 +236,28 @@ section { margin-top: var(--section); }
 .cards small { display: block; color: var(--mute); font-size: var(--text-s); line-height: 1.6; }
 
 /* カートと注文 */
+.steps { list-style: none; margin: 0 0 var(--gap-l); padding: 0; display: flex; align-items: center; gap: 12px; color: var(--mute); font-size: var(--text-s); }
+.steps li { display: inline-flex; align-items: center; gap: 8px; }
+.steps li + li::before { content: ""; width: clamp(12px, 4vw, 48px); height: 1px; margin-right: 4px; background: #8a8a94; }
+.steps li > span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #8a8a94; border-radius: 50%; font-size: 0.75rem; font-weight: 700; line-height: 1; }
+.steps [data-done] > span { border-color: var(--ink); color: var(--ink); }
+.steps [aria-current] { color: var(--ink); font-weight: 700; }
+.steps [aria-current] > span { border-color: var(--ink); background: var(--ink); color: var(--ground); }
+.progress { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.progress li { position: relative; padding-top: 24px; color: var(--mute); font-size: var(--text-s); text-align: center; }
+.progress li::before { content: ""; position: absolute; top: 3px; left: calc(50% - 7px); z-index: 1; width: 14px; height: 14px; border: 2px solid #b9b9c2; border-radius: 50%; background: var(--ground); }
+.progress li + li::after { content: ""; position: absolute; top: 9px; left: calc(-50% + 7px); width: calc(100% - 14px); height: 2px; background: var(--line); }
+.progress [data-done]::before { border-color: var(--ok); background: var(--ok); }
+.progress li[data-done]::after { background: var(--ok); }
+.progress [aria-current] { color: var(--ink); font-weight: 700; }
+.progress [aria-current]::before { box-shadow: 0 0 0 4px #d7ede5; }
+.until { display: flex; align-items: center; gap: 12px; margin: var(--gap-m) 0 0; padding: 12px 18px; border-radius: var(--round-m); background: var(--soft); font-size: var(--text-s); }
+.until strong { margin-inline: 2px; }
+.until a { margin-left: 8px; white-space: nowrap; }
+.go { display: grid; }
+.go p { display: none; }
+.numbered { counter-reset: part; }
+.numbered fieldset.panel > legend::before { counter-increment: part; content: counter(part); display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 12px; border-radius: 50%; background: var(--ink); color: var(--ground); font-size: var(--text-s); line-height: 1; vertical-align: 2px; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: var(--gap-l); align-items: start; }
 .split section { margin-top: 0; }
 .side { display: grid; gap: 20px; }
@@ -275,6 +307,7 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 .history .panel { display: grid; grid-template-columns: 320px 1fr auto; align-items: center; gap: var(--gap-m) var(--gap-l); text-decoration: none; transition: box-shadow var(--ease); }
 .history .panel:hover { box-shadow: var(--lift); }
 .history .panel > span:not(.thumbs, .price) > span { display: block; }
+.history .panel > span:not(.thumbs, .price) > .part { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; }
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .thumbs .image { border-radius: var(--round-s); }
 
@@ -359,9 +392,11 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 
 @media (max-width: 719px) {
   .search { flex-basis: 100%; max-width: none; }
-  .hero { grid-template: auto minmax(0, 1fr) / 1fr; height: 480px; align-items: start; }
+  .hero { grid-template: auto minmax(0, 1fr) / 1fr; height: 320px; align-items: start; }
+  .hero h1 { font-size: 1.625rem; }
+  .hero p { display: none; }
   .hero > div:first-child { padding: 28px 24px 0; }
-  .wall { width: 116%; margin: 64px 0 0 -8%; gap: 12px; }
+  .wall { width: 116%; margin: 88px 0 0 -8%; gap: 12px; }
   .wall div { gap: 12px; align-content: start; }
   .cover { grid-template-columns: 1fr; }
   .seller div { grid-template-columns: 6em 1fr; }
@@ -375,11 +410,22 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
   .field input, .field select { padding-inline: 12px; }
   .history .panel { grid-template-columns: 1fr auto; }
   .history .thumbs { grid-column: 1 / -1; }
-  .filters:has([open]) { flex-wrap: wrap; }
+  /* 買う操作は、読んでいる間も押せるように画面の下に置く。 */
+  .buy, .go { position: fixed; inset: auto 0 0; z-index: 2; align-items: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--ground); }
+  .buy ~ div .added { position: fixed; inset: auto 12px calc(85px + env(safe-area-inset-bottom)); z-index: 2; flex-wrap: nowrap; background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); animation: leave 0.3s 8s forwards; }
+  .buy ~ div .added .button { flex: none; padding-inline: 20px; }
+  .go { grid-template-columns: auto 1fr; gap: var(--gap-m); }
+  .go p { display: grid; margin: 0; line-height: 1.4; }
+  body:has(.buy, .go) { padding-bottom: calc(73px + env(safe-area-inset-bottom)); }
+  .steps { gap: 6px; font-size: 0.8125rem; }
+  .steps li { gap: 6px; }
+  .filters { flex-wrap: wrap; }
+  .active { order: 2; flex: 1 1 100%; }
   .filters details[open] { flex-basis: 100%; order: 1; }
   .filter { padding: 20px 16px; }
   .filter .range input { width: 6.5em; padding-inline: 12px; }
 }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
 @media (min-width: 720px) { .detail { position: sticky; top: 104px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

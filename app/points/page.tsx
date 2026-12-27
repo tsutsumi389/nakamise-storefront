@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountNav } from "@/components/account-nav";
 import { LoginGate } from "@/components/login-gate";
 import { pointKindLabel } from "@/lib/coupon-text";
 import { points } from "@/lib/format";
@@ -15,6 +16,7 @@ export default async function PointsPage({ searchParams }: PageProps<"/points">)
   const [now, list] = await Promise.all([getPoints(), listPointEntries(typeof page === "string" ? page : undefined)]);
   return (
     <div className="narrow">
+      <AccountNav current="/points" />
       <div className="head"><h1>ポイント</h1></div>
       <div className="panel balance">
         <p className="sub">いま使えるポイント</p>

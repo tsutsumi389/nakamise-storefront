@@ -5,7 +5,7 @@ import { ProductGrid } from "@/components/product-grid";
 import { ShopList } from "@/components/shop-list";
 import { getCategories, searchProducts } from "@/lib/api";
 import { listHref } from "@/lib/format";
-import { isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
+import { activeFilters, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const s = readSearch(await searchParams);
@@ -17,6 +17,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   // 条件を変えたら、最初のページに戻す。
   const href = (change: SearchQuery) => listHref(toParams({ ...s, page: undefined, ...change }));
 
+  const active = activeFilters(s);
   const filtered = isFiltered(s);
   const top = !s.q && !s.category && !s.page && !filtered;
   const images = products.flatMap((p) => p.imageUrl || []);
@@ -36,13 +37,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           ))}
         </nav>
       </div>
-      <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} clear={filtered ? listHref({ q: s.q, category: s.category }) : undefined} />
+      <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} active={active.map((a) => ({ text: a.text, href: href(a.without) }))} clear={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} />
       {products.length > 0 ? (
         <ProductGrid products={products} />
       ) : (
         <div className="empty">
-          <p>合う商品が見つかりませんでした。言葉を短くするか、条件を減らして探してください。</p>
-          <Link href="/" className="button">すべての商品を見る</Link>
+          <h2>合う商品が見つかりませんでした</h2>
+          <p>{active.length > 0 ? "絞り込みの条件を外すと、見つかるかもしれません。" : "言葉を短くするか、別の言い方で探してください。"}</p>
+          <div className="choices">
+            {active.length > 0 && <Link href={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} className="button">条件をすべて外す</Link>}
+            <Link href="/" className={active.length > 0 ? "button quiet" : "button"}>すべての商品を見る</Link>
+          </div>
         </div>
       )}
       {(s.page || result?.nextPageToken) && (

@@ -4,16 +4,16 @@ import Form from "next/form";
 import Link from "next/link";
 
 export type FilterValues = { q?: string; category?: string; sort?: string; min?: string; max?: string; stock?: string; rating?: string };
-type Props = { value: FilterValues; sorts: { key: string; text: string }[]; clear?: string };
+type Props = { value: FilterValues; sorts: { key: string; text: string }[]; active: { text: string; href: string }[]; clear?: string };
 
 /** 絞り込みと並べ替え。並べ替えは、選ぶとすぐに反映する。 */
-export function Filters({ value, sorts, clear }: Props) {
+export function Filters({ value, sorts, active, clear }: Props) {
   return (
     <Form action="/" className="filters" key={JSON.stringify(value)}>
       {value.q && <input type="hidden" name="q" value={value.q} />}
       {value.category && <input type="hidden" name="category" value={value.category} />}
-      <details open={!!(value.min || value.max || value.stock || value.rating)}>
-        <summary>絞り込む</summary>
+      <details>
+        <summary>絞り込む{active.length > 0 && <span className="hidden">（{active.length}件の条件を使っています）</span>}</summary>
         <div className="filter">
           <fieldset className="plain">
             <legend>価格</legend>
@@ -35,11 +35,16 @@ export function Filters({ value, sorts, clear }: Props) {
           </div>
           <label className="check"><input type="checkbox" name="stock" value="1" defaultChecked={value.stock === "1"} />在庫があるものだけ</label>
           <div className="row">
-            <button type="submit" className="button">絞り込む</button>
-            {clear && <Link href={clear} className="button quiet">条件を消す</Link>}
+            <button type="submit" className="button">この条件で探す</button>
           </div>
         </div>
       </details>
+      {active.length > 0 && (
+        <ul className="active" aria-label="使っている条件">
+          {active.map((a) => <li key={a.text}><Link href={a.href} aria-label={`「${a.text}」を外す`}>{a.text}<span aria-hidden="true">×</span></Link></li>)}
+          {clear && active.length > 1 && <li><Link href={clear} className="link">すべて外す</Link></li>}
+        </ul>
+      )}
       <label className="sort">
         <span className="hidden">並べ替え</span>
         <select name="sort" defaultValue={value.sort ?? ""} onChange={(e) => e.currentTarget.form?.requestSubmit()}>

@@ -19,7 +19,7 @@ export function AddressFields({ value, errors }: { value?: Address | undefined; 
         const error = errors?.[f.name];
         const props = {
           id: f.name, name: f.name, required: f.required, autoComplete: `shipping ${f.autoComplete}`, defaultValue: value?.[f.name] ?? "",
-          "aria-invalid": error ? true : undefined, "aria-describedby": error || f.hint ? `${f.name}-note` : undefined,
+          "data-field": true, "aria-invalid": error ? true : undefined, "aria-describedby": error || f.hint ? `${f.name}-note` : undefined,
         };
         return (
           <div key={f.name} className={`field ${f.name}`}>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listHref, points, priceRange, ratingLabel, shippingLabel, stockLabel, stockLevel } from "./format.ts";
+import { listHref, points, priceRange, ratingLabel, shippingLabel, stockLabel, stockLevel, untilFreeShipping } from "./format.ts";
 
 test("価格の幅", () => {
   assert.equal(priceRange([1200n]), "1,200円");
@@ -33,4 +33,12 @@ test("一覧のURL", () => {
 test("ポイントと評価を、画面の形にする", () => {
   assert.equal(points(1234n), "1,234ポイント");
   assert.equal(ratingLabel(45), "4.5");
+});
+
+test("送料無料までの額", () => {
+  assert.equal(untilFreeShipping(3000n, 800n, 5000n), 2000n);
+  assert.equal(untilFreeShipping(5000n, 800n, 5000n), undefined);
+  assert.equal(untilFreeShipping(3000n, 0n, 5000n), undefined, "すでに無料");
+  assert.equal(untilFreeShipping(3000n, 800n, 0n), undefined, "無料にならない店舗");
+  assert.equal(untilFreeShipping(0n, 800n, 5000n), undefined, "買える商品がない");
 });

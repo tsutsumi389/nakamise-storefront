@@ -12,7 +12,7 @@ export async function CartLink() {
 export function CartLinkView({ count }: { count: bigint }) {
   return (
     <Link href="/cart" className="cart-link" aria-label={count > 0n ? `カート（${count}点）` : "カート"}>
-      <CartIcon />
+      <CartIcon /><span className="caption">カート</span>
       {count > 0n && <span className="count">{count > 99n ? "99+" : String(count)}</span>}
     </Link>
   );

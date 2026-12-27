@@ -6,14 +6,21 @@ import { addToCart } from "@/app/actions";
 
 export type SkuChoice = { id: string; name: string; price: string; stock: string; level: "none" | "few" | "many" };
 
-/** 種類と数量を選んでカートに入れる。買える種類がなければ、選べない一覧だけを見せる。 */
+/** 種類と数量を選んでカートに入れる。種類が1つなら選ばせない。 */
 export function AddToCart({ skus }: { skus: SkuChoice[] }) {
   const [state, action, pending] = useActionState(addToCart, {});
   const first = skus.find((s) => s.level !== "none")?.id;
+  const only = skus.length === 1 ? skus[0] : undefined;
   return (
     <form action={action} className="stack">
-      <fieldset className="plain">
-        <legend>種類と在庫</legend>
+      {only ? (
+        <p className="only">
+          <input type="hidden" name="sku" value={only.id} />
+          {only.name && <span>{only.name}</span>}
+          <span className="stock" data-level={only.level}>{only.stock}</span>
+        </p>
+      ) : <fieldset className="plain">
+        <legend>種類を選ぶ</legend>
         <ul className="skus">
           {skus.map((s) => (
             <li key={s.id}>
@@ -26,16 +33,16 @@ export function AddToCart({ skus }: { skus: SkuChoice[] }) {
             </li>
           ))}
         </ul>
-      </fieldset>
-      {first && (
+      </fieldset>}
+      {first ? (
         <div className="buy">
           <Quantity />
           <button type="submit" className="button" disabled={pending}>{pending ? "入れています" : "カートに入れる"}</button>
         </div>
-      )}
+      ) : <p className="notice">いまは売り切れています。店舗が入荷すると、また買えるようになります。</p>}
       <div aria-live="polite">
         {state.error && <p className="notice">{state.error}</p>}
-        {state.added && !pending && <p className="done" key={state.added}>カートに入れました。<Link href="/cart">カートを見る</Link></p>}
+        {state.added && !pending && <p className="done added" key={state.added}><span>✓ カートに入れました</span><Link href="/cart" className="button">カートを見る</Link></p>}
       </div>
     </form>
   );

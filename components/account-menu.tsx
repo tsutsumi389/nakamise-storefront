@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef } from "react";
+import { accountLinks } from "./account-nav";
 import { PersonIcon } from "./icons";
-
-const links = [["/orders", "注文履歴"], ["/messages", "メッセージ"], ["/points", "ポイント"], ["/addresses", "届け先"]] as const;
 
 /** 会員のメニュー。外を押すか、Esc を押すと閉じる。 */
 export function AccountMenu({ name, unread, children }: { name: string; unread: boolean; children: ReactNode }) {
@@ -23,10 +22,10 @@ export function AccountMenu({ name, unread, children }: { name: string; unread: 
   }, []);
   return (
     <details className="menu" ref={menu}>
-      <summary aria-label={`会員のメニュー${unread ? "（新しいメッセージがあります）" : ""}`} data-unread={unread || undefined}><PersonIcon /></summary>
+      <summary aria-label={`会員のメニュー${unread ? "（新しいメッセージがあります）" : ""}`} data-unread={unread || undefined}><PersonIcon /><span className="caption">会員</span></summary>
       <div>
         {name && <p className="sub">{name} さま</p>}
-        {links.map(([href, text]) => (
+        {accountLinks.map(([href, text]) => (
           <Link key={href} href={href} onClick={() => { if (menu.current) menu.current.open = false; }}>
             {text}{href === "/messages" && unread && <span className="new">新着</span>}
           </Link>
