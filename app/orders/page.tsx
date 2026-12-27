@@ -25,7 +25,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   }
   return (
     <>
-      <div className="head"><h1>注文履歴</h1></div>
+      <div className="head"><h1>注文履歴</h1><Link href="/addresses" className="button quiet">届け先を管理する</Link></div>
       <ul className="history">
         {res.orders.map((o) => (
           <li key={o.id}>

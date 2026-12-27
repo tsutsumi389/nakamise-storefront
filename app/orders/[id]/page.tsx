@@ -1,14 +1,17 @@
-import { OrderStatus, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
+import { OrderStatus, ReturnStatus, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddressText } from "@/components/address-text";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
 import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
+import { ReturnForm } from "@/components/return-form";
 import { Totals } from "@/components/totals";
 import { yen } from "@/lib/format";
-import { dateLabel, failureLabel, isPending, refundLabel, sellerOrderLabel } from "@/lib/order-text";
+import { dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
 import { getMember } from "@/lib/session";
 
@@ -42,18 +45,22 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   }
 
   const address = order.shippingAddress;
+  const all = (...statuses: SellerOrderStatus[]) => order.sellerOrders.every((s) => statuses.includes(s.status));
+  const title = all(SellerOrderStatus.CANCELED) ? "注文を取り消しました"
+    : all(SellerOrderStatus.CANCELED, SellerOrderStatus.SHIPPED, SellerOrderStatus.DELIVERED) ? "注文の内容" : "注文を受け付けました";
   return (
     <>
       {isPending(order) && <AutoRefresh />}
       <nav className="crumbs" aria-label="いまの場所"><Link href="/orders">注文履歴</Link></nav>
       <div className="head">
-        <h1>{order.sellerOrders.every((s) => s.status === SellerOrderStatus.CANCELED) ? "注文を取り消しました" : "注文を受け付けました"}</h1>
+        <h1>{title}</h1>
         <p className="sub">注文番号 {order.number}　{dateLabel(order.placedAt?.seconds)}</p>
       </div>
       <div className="split">
         <div className="stack">
           {order.sellerOrders.map((s) => {
             const refund = refundLabel(s, yen);
+            const d = s.delivery;
             return (
               <section key={s.id} className="panel" aria-labelledby={`order-${s.id}`}>
                 <div className="head">
@@ -62,6 +69,21 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                 </div>
                 {s.cancelReason && <p className="sub">理由: {s.cancelReason}</p>}
                 {refund && <p className="done">{refund}</p>}
+                {d && (
+                  <dl className="tracking">
+                    <div><dt>発送</dt><dd>{dateLabel(d.shippedAt?.seconds)}</dd></div>
+                    <div><dt>運送会社</dt><dd>{d.carrierName}</dd></div>
+                    <div><dt>送り状の番号</dt><dd>{d.trackingUrl ? <a href={d.trackingUrl} target="_blank" rel="noreferrer">{d.trackingNumber}で荷物を追跡する</a> : d.trackingNumber || "追跡なし"}</dd></div>
+                    {d.deliveredAt && <div><dt>お届け</dt><dd>{dateLabel(d.deliveredAt.seconds)}</dd></div>}
+                  </dl>
+                )}
+                {s.returns.map((r) => (
+                  <div key={r.id} className="done">
+                    <p>{returnLabel(r, yen)}</p>
+                    {r.status === ReturnStatus.APPROVED && <p className="sub">送り先は、<Link href={`/shops/${s.shopId}#seller`}>店舗の住所</Link>です。</p>}
+                    {r.shopNote && <p className="sub">店舗からの連絡: {r.shopNote}</p>}
+                  </div>
+                ))}
                 <ul className="items">
                   {s.lines.map((l) => (
                     <li key={l.skuId}>
@@ -74,7 +96,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                     </li>
                   ))}
                 </ul>
-                {s.status === SellerOrderStatus.CONFIRMED && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={yen(s.totalYen)} />}
+                {s.cancelable && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={yen(s.totalYen)} />}
+                {s.status === SellerOrderStatus.PREPARING && <p className="sub after">発送の準備が始まったため、取り消せません。届いた後に、返品を申し込めます。</p>}
+                {s.returnable && <ReturnForm sellerOrder={s.id} items={returnItems(s)} firstKey={randomUUID()} />}
               </section>
             );
           })}
@@ -85,9 +109,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           {address && (
             <div>
               <h2>届け先</h2>
-              <p className="text">
-                {`〒${address.postalCode.slice(0, 3)}-${address.postalCode.slice(3)}\n${address.prefecture}${address.addressLine1}${address.addressLine2 && `\n${address.addressLine2}`}\n${address.recipientName} 様`}
-              </p>
+              <AddressText address={address} />
             </div>
           )}
         </aside>

@@ -2,23 +2,13 @@
 
 import { type ReactNode, useActionState, useEffect, useRef } from "react";
 import { checkout } from "@/app/actions";
-import { type Address, prefectures, testCards } from "@/lib/checkout";
+import { testCards } from "@/lib/checkout";
+import { AddressFields } from "./address-fields";
 
-type FieldProps = { name: keyof Address; label: string; hint?: string; autoComplete: string; inputMode?: "numeric" | "tel"; required?: boolean };
-
-const fields: FieldProps[] = [
-  { name: "recipientName", label: "お名前", autoComplete: "name", required: true },
-  { name: "postalCode", label: "郵便番号", hint: "例: 111-0032", autoComplete: "postal-code", inputMode: "numeric", required: true },
-  { name: "prefecture", label: "都道府県", autoComplete: "address-level1", required: true },
-  { name: "addressLine1", label: "市区町村と番地", autoComplete: "address-line1", required: true },
-  { name: "addressLine2", label: "建物名と部屋番号（なければ空欄）", autoComplete: "address-line2" },
-  { name: "phoneNumber", label: "電話番号", hint: "発送の連絡に使います", autoComplete: "tel", inputMode: "tel", required: true },
-];
-
-type Props = { firstKey: string; lines: string; total: string; totalLabel: string; children: ReactNode };
+type Props = { firstKey: string; lines: string; total: string; totalLabel: string; addresses: { id: string; name: string; text: string }[]; children: ReactNode };
 
 /** 届け先と支払い方法を入力し、最終確認の内容を見て注文する。 */
-export function CheckoutForm({ firstKey, lines, total, totalLabel, children }: Props) {
+export function CheckoutForm({ firstKey, lines, total, totalLabel, addresses, children }: Props) {
   const [state, action, pending] = useActionState(checkout, { key: firstKey });
   const alert = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (state.error) alert.current?.focus(); }, [state]);
@@ -30,28 +20,27 @@ export function CheckoutForm({ firstKey, lines, total, totalLabel, children }: P
         {state.error && <p className="notice" role="alert" tabIndex={-1} ref={alert}>{state.error}</p>}
         <fieldset className="panel">
           <legend>届け先</legend>
-          <div className="fields">
-            {fields.map((f) => {
-              const error = state.errors?.[f.name];
-              const props = {
-                id: f.name, name: f.name, required: f.required, autoComplete: `shipping ${f.autoComplete}`, defaultValue: state.address?.[f.name] ?? "",
-                "aria-invalid": error ? true : undefined, "aria-describedby": error || f.hint ? `${f.name}-note` : undefined,
-              };
-              return (
-                <div key={f.name} className={`field ${f.name}`}>
-                  <label htmlFor={f.name}>{f.label}</label>
-                  {f.name === "prefecture" ? (
-                    <select key={state.address?.prefecture} {...props}>
-                      <option value="">選択する</option>
-                      {prefectures.map((p) => <option key={p}>{p}</option>)}
-                    </select>
-                  ) : (
-                    <input type="text" inputMode={f.inputMode} maxLength={200} {...props} />
-                  )}
-                  {(error || f.hint) && <p id={`${f.name}-note`} className={error ? "error" : "sub"}>{error ?? f.hint}</p>}
-                </div>
-              );
-            })}
+          {addresses.length > 0 && (
+            <ul className="skus cards">
+              {addresses.map((a, i) => (
+                <li key={a.id}>
+                  <label>
+                    <input type="radio" name="addressId" value={a.id} defaultChecked={state.addressId === undefined ? i === 0 : state.addressId === a.id} />
+                    <span>{a.name}<small>{a.text}</small></span>
+                  </label>
+                </li>
+              ))}
+              <li>
+                <label>
+                  <input type="radio" name="addressId" value="" defaultChecked={state.addressId === ""} />
+                  <span>ほかの届け先を入力する</span>
+                </label>
+              </li>
+            </ul>
+          )}
+          <div className="new-address">
+            <AddressFields value={state.address} errors={state.errors} />
+            <label className="check"><input type="checkbox" name="saveAddress" defaultChecked={state.saveAddress ?? true} />次の注文のために保存する</label>
           </div>
         </fieldset>
         <fieldset className="panel">
@@ -72,8 +61,9 @@ export function CheckoutForm({ firstKey, lines, total, totalLabel, children }: P
           <h2 id="terms">注文の前に確認してください</h2>
           <dl>
             <div><dt>支払いの時期</dt><dd>注文が確定したときに、全店舗分をまとめて1回で支払います。</dd></div>
-            <div><dt>届く時期</dt><dd>店舗ごとに発送します。配送の機能は準備中のため、実際の商品は届きません。</dd></div>
-            <div><dt>取り消し</dt><dd>発送の前なら、店舗ごとに注文履歴から取り消せます。その店舗の商品代金と送料を返金します。</dd></div>
+            <div><dt>届く時期</dt><dd>店舗ごとに発送し、発送するとメールで知らせます。いまは試験中のため、実際の商品は届きません。</dd></div>
+            <div><dt>取り消し</dt><dd>店舗が発送の準備を始める前なら、店舗ごとに注文履歴から取り消せます。その店舗の商品代金と送料を返金します。</dd></div>
+            <div><dt>返品</dt><dd>届いてから14日まで、注文履歴から申し込めます。店舗が認めた商品を送り返すと、検品の後に代金を返金します。</dd></div>
           </dl>
         </section>
       </div>

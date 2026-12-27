@@ -47,7 +47,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
           <Link className="button" href={`/shops/${id}?page=${result.nextPageToken}`}>次のページ</Link>
         </nav>
       )}
-      <section>
+      <section id="seller">
         <div className="head"><h2>販売業者の情報</h2></div>
         <dl className="seller">
           <div><dt>販売業者</dt><dd>{profile.legalName}</dd></div>

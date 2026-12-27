@@ -1,4 +1,4 @@
-import { CanceledBy, CartIssue, type Order, OrderFailureReason, OrderStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
+import { CanceledBy, CartIssue, type Order, OrderFailureReason, OrderStatus, type Return, ReturnReason, ReturnStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
 
 export const failureLabel: Record<number, string> = {
   [OrderFailureReason.UNSPECIFIED]: "注文できませんでした。代金は受け取っていません。",
@@ -19,7 +19,10 @@ export function issueLabel(issue: CartIssue, available: bigint): string | undefi
 
 export function sellerOrderLabel(s: SellerOrder): string {
   switch (s.status) {
-    case SellerOrderStatus.CONFIRMED: return "発送の準備中";
+    case SellerOrderStatus.CONFIRMED: return "発送待ち";
+    case SellerOrderStatus.PREPARING: return "発送の準備中";
+    case SellerOrderStatus.SHIPPED: return "発送しました";
+    case SellerOrderStatus.DELIVERED: return "お届け済み";
     case SellerOrderStatus.CANCELED: return s.canceledBy === CanceledBy.BUYER ? "取り消しました" : "店舗の都合で取り消されました";
     default: return "支払いの確認中";
   }
@@ -33,7 +36,35 @@ export function refundLabel(s: SellerOrder, yen: (n: bigint) => string): string 
 
 /** 結果を待っている注文か。画面を自動で更新するかどうかに使う。 */
 export const isPending = (o: Order) =>
-  o.status === OrderStatus.AWAITING_PAYMENT || o.sellerOrders.some((s) => s.status === SellerOrderStatus.CANCELED && s.refundedYen === 0n);
+  o.status === OrderStatus.AWAITING_PAYMENT || o.sellerOrders.some((s) => (s.status === SellerOrderStatus.CANCELED && s.refundedYen === 0n) || s.returns.some((r) => r.status === ReturnStatus.REFUNDING));
+
+export const returnReasons = [
+  { value: ReturnReason.DEFECTIVE, text: "壊れている、または汚れている" },
+  { value: ReturnReason.WRONG_ITEM, text: "注文と違う商品が届いた" },
+  { value: ReturnReason.CHANGED_MIND, text: "自分の都合" },
+];
+
+/** 返品の進み具合。 */
+export function returnLabel(r: Return, yen: (n: bigint) => string): string {
+  switch (r.status) {
+    case ReturnStatus.REQUESTED: return "返品を申し込みました。店舗の返事を待っています。";
+    case ReturnStatus.APPROVED: return "店舗が返品を認めました。商品を店舗へ送り返してください。";
+    case ReturnStatus.REJECTED: return "店舗が返品を断りました。";
+    case ReturnStatus.REFUNDING: return `検品が済みました。${yen(r.refundYen)}の返金を手続きしています。`;
+    case ReturnStatus.REFUNDED: return `返品が済み、${yen(r.refundYen)}を返金しました。`;
+    default: return "検品の結果、返品を受け入れられませんでした。";
+  }
+}
+
+export type ReturnItem = { skuId: string; name: string; max: number };
+
+/** まだ返せる商品と、その数。 */
+export function returnItems(s: SellerOrder): ReturnItem[] {
+  return s.lines.map((l) => {
+    const returned = s.returns.flatMap((r) => r.lines).filter((r) => r.skuId === l.skuId).reduce((n, r) => n + r.acceptedQuantity, 0n);
+    return { skuId: l.skuId, name: `${l.productName}${l.skuName && `（${l.skuName}）`}`, max: Number(l.quantity - returned) };
+  }).filter((i) => i.max > 0);
+}
 
 const date = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Tokyo" });
 export const dateLabel = (seconds: bigint | undefined) => (seconds === undefined ? "" : date.format(Number(seconds) * 1000));

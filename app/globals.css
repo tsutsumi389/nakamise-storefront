@@ -67,6 +67,11 @@ section { margin-top: var(--section); }
 .panel legend ~ .sub { margin-bottom: 12px; }
 .field { display: grid; gap: 6px; align-content: start; }
 .field label { font-size: var(--text-s); font-weight: 700; }
+.field textarea { padding: 12px 16px; border: 1px solid #8a8a94; border-radius: var(--round-s); background: var(--ground); color: inherit; font: inherit; }
+.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; width: fit-content; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.narrow { max-width: 720px; }
 .field input, .field select, .quantity select {
   width: 100%; height: 48px; padding: 0 16px; border: 1px solid #8a8a94; border-radius: var(--round-s);
   background: var(--ground); color: inherit; font: inherit;
@@ -227,6 +232,18 @@ section { margin-top: var(--section); }
 .terms div { display: grid; grid-template-columns: 7em 1fr; gap: var(--gap-m); padding-block: 10px; border-top: 1px solid var(--line); }
 .terms dt { color: var(--mute); }
 .terms dd { margin: 0; }
+.new-address { display: grid; gap: var(--gap-m); }
+fieldset:has([name="addressId"]) .new-address { display: none; }
+fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid; margin-top: var(--gap-l); }
+.book { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap-m); }
+.book .state { display: inline-block; margin-bottom: 12px; }
+.tracking { margin: 0; font-size: var(--text-s); }
+.tracking div { display: grid; grid-template-columns: 8em 1fr; gap: var(--gap-m); padding-block: 4px; }
+.tracking dt { color: var(--mute); }
+.tracking dd { margin: 0; }
+.done p { margin: 0; }
+.done + .done, .tracking + .done { margin-top: 12px; }
+.after { margin-top: var(--gap-m); }
 .state { flex: none; padding: 4px 14px; border-radius: var(--round-full); background: var(--soft); color: var(--ok); font-size: var(--text-s); font-weight: 700; }
 .state[data-canceled] { color: var(--mute); }
 .cancel { margin-top: 20px; padding-top: var(--gap-m); border-top: 1px solid var(--line); font-size: var(--text-s); }

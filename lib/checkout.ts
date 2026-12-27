@@ -26,6 +26,12 @@ export function readAddress(form: FormData): Address {
   };
 }
 
+/** API から受け取った住所から、入力欄にある項目だけを取り出す。 */
+export const addressOf = (a: Address): Address => ({
+  recipientName: a.recipientName, postalCode: a.postalCode, prefecture: a.prefecture,
+  addressLine1: a.addressLine1, addressLine2: a.addressLine2, phoneNumber: a.phoneNumber,
+});
+
 /** どの欄を直せばよいかを返す。最後の確認は order が行う。 */
 export function checkAddress(a: Address): AddressErrors {
   const e: AddressErrors = {};
