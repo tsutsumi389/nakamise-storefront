@@ -1,3 +1,4 @@
+import { points } from "./format.ts";
 import { CanceledBy, CartIssue, type Order, OrderFailureReason, OrderStatus, type Return, ReturnReason, ReturnStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
 
 export const failureLabel: Record<number, string> = {
@@ -6,6 +7,7 @@ export const failureLabel: Record<number, string> = {
   [OrderFailureReason.AUTHENTICATION_FAILED]: "本人認証が完了しませんでした。代金は受け取っていません。",
   [OrderFailureReason.EXPIRED]: "時間内に支払いが終わりませんでした。代金は受け取っていません。",
   [OrderFailureReason.OUT_OF_STOCK]: "支払いの間に売り切れました。代金は受け取っていません。",
+  [OrderFailureReason.DISCOUNT_UNAVAILABLE]: "クーポンかポイントが使えなくなりました。代金は受け取っていません。",
 };
 
 export function issueLabel(issue: CartIssue, available: bigint): string | undefined {
@@ -31,12 +33,17 @@ export function sellerOrderLabel(s: SellerOrder): string {
 /** 返金の進み具合。取り消していなければ undefined。 */
 export function refundLabel(s: SellerOrder, yen: (n: bigint) => string): string | undefined {
   if (s.status !== SellerOrderStatus.CANCELED) return undefined;
-  return s.refundedYen > 0n ? `${yen(s.refundedYen)}を返金しました` : `${yen(s.totalYen)}の返金を手続きしています`;
+  const back = s.points > 0n ? `${points(s.points)}を戻しました。` : "";
+  if (chargedYen(s) === 0n) return back || "カードで支払った分はありません。";
+  return back + (s.refundedYen > 0n ? `${yen(s.refundedYen)}を返金しました。` : `${yen(chargedYen(s))}の返金を手続きしています。`);
 }
+
+/** カードで支払った額のうち、この店舗の分。 */
+export const chargedYen = (s: SellerOrder) => s.totalYen - s.mallDiscountYen - s.points;
 
 /** 結果を待っている注文か。画面を自動で更新するかどうかに使う。 */
 export const isPending = (o: Order) =>
-  o.status === OrderStatus.AWAITING_PAYMENT || o.sellerOrders.some((s) => (s.status === SellerOrderStatus.CANCELED && s.refundedYen === 0n) || s.returns.some((r) => r.status === ReturnStatus.REFUNDING));
+  o.status === OrderStatus.AWAITING_PAYMENT || o.sellerOrders.some((s) => (s.status === SellerOrderStatus.CANCELED && s.refundedYen < chargedYen(s)) || s.returns.some((r) => r.status === ReturnStatus.REFUNDING));
 
 export const returnReasons = [
   { value: ReturnReason.DEFECTIVE, text: "壊れている、または汚れている" },
@@ -46,12 +53,13 @@ export const returnReasons = [
 
 /** 返品の進み具合。 */
 export function returnLabel(r: Return, yen: (n: bigint) => string): string {
+  const back = r.refundPoints > 0n ? `${points(r.refundPoints)}を戻しました。` : "";
   switch (r.status) {
     case ReturnStatus.REQUESTED: return "返品を申し込みました。店舗の返事を待っています。";
     case ReturnStatus.APPROVED: return "店舗が返品を認めました。商品を店舗へ送り返してください。";
     case ReturnStatus.REJECTED: return "店舗が返品を断りました。";
-    case ReturnStatus.REFUNDING: return `検品が済みました。${yen(r.refundYen)}の返金を手続きしています。`;
-    case ReturnStatus.REFUNDED: return `返品が済み、${yen(r.refundYen)}を返金しました。`;
+    case ReturnStatus.REFUNDING: return `検品が済みました。${back}${yen(r.refundYen)}の返金を手続きしています。`;
+    case ReturnStatus.REFUNDED: return `返品が済みました。${back}${r.refundYen > 0n ? `${yen(r.refundYen)}を返金しました。` : ""}`;
     default: return "検品の結果、返品を受け入れられませんでした。";
   }
 }

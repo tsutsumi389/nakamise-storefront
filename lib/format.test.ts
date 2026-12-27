@@ -1,17 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listHref, priceFrom, priceRange, shippingLabel, stockLabel, stockLevel } from "./format.ts";
+import { listHref, points, priceRange, ratingLabel, shippingLabel, stockLabel, stockLevel } from "./format.ts";
 
 test("価格の幅", () => {
   assert.equal(priceRange([1200n]), "1,200円");
   assert.equal(priceRange([3000n, 1200n, 1200n]), "1,200円から3,000円");
   assert.equal(priceRange([]), "販売中の種類がありません");
-});
-
-test("一覧の価格", () => {
-  assert.equal(priceFrom([1200n, 1200n]), "1,200円");
-  assert.equal(priceFrom([3000n, 1200n]), "1,200円から");
-  assert.equal(priceFrom([]), "販売中の種類がありません");
 });
 
 test("在庫の段階", () => {
@@ -34,4 +28,9 @@ test("送料", () => {
 test("一覧のURL", () => {
   assert.equal(listHref({ q: undefined, category: "" }), "/");
   assert.equal(listHref({ q: "茶碗 白", page: "x" }), `/?${new URLSearchParams({ q: "茶碗 白", page: "x" })}`);
+});
+
+test("ポイントと評価を、画面の形にする", () => {
+  assert.equal(points(1234n), "1,234ポイント");
+  assert.equal(ratingLabel(45), "4.5");
 });

@@ -42,7 +42,7 @@ export function callerOf<S extends DescService>(service: S) {
 /** お客さまに見せる文。サービスが返した、直し方の分かる文だけをそのまま使う。 */
 export function messageOf(e: unknown): string {
   const err = ConnectError.from(e);
-  if (err.code === Code.InvalidArgument || err.code === Code.FailedPrecondition) return err.rawMessage;
+  if ([Code.InvalidArgument, Code.FailedPrecondition, Code.AlreadyExists, Code.ResourceExhausted].includes(err.code)) return err.rawMessage;
   if (err.code === Code.Unauthenticated) return "ログインが切れました。もう一度ログインしてください。";
   console.error(e);
   return "通信に失敗しました。少し待ってから、もう一度お試しください。";

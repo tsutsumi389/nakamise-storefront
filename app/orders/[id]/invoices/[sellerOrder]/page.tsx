@@ -61,12 +61,20 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
               </tr>
             ))}
             <tr><td colSpan={3}>送料</td><td>{yen(invoice.shippingFeeYen)}</td></tr>
+            {invoice.discountYen > 0n && <tr><td colSpan={3}>店舗のクーポンによる値引き</td><td>-{yen(invoice.discountYen)}</td></tr>}
           </tbody>
         </table>
         {reduced && <p className="sub">※は軽減税率の対象です。</p>}
         <dl className="totals">
           <Taxes taxes={invoice.taxes} />
           <div className="sum"><dt>合計（税込み）</dt><dd className="price">{yen(invoice.totalYen)}</dd></div>
+          {invoice.mallDiscountYen + invoice.points > 0n && (
+            <div>
+              {invoice.mallDiscountYen > 0n && <><dt className="sub">うちモールのクーポンでの支払い</dt><dd className="sub">{yen(invoice.mallDiscountYen)}</dd></>}
+              {invoice.points > 0n && <><dt className="sub">うちポイントでの支払い</dt><dd className="sub">{yen(invoice.points)}</dd></>}
+              <dt className="sub">うちカードでの支払い</dt><dd className="sub">{yen(invoice.totalYen - invoice.mallDiscountYen - invoice.points)}</dd>
+            </div>
+          )}
         </dl>
         <section>
           <h2>販売業者</h2>
@@ -80,7 +88,7 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
             <p className="sub">{c.number}　{dayLabel(c.issuedAt?.seconds)}</p>
             <dl className="totals">
               <Taxes taxes={c.taxes} />
-              <div className="sum"><dt>返金の額（税込み）</dt><dd className="price">{yen(c.amountYen)}</dd></div>
+              <div className="sum"><dt>返品した額（税込み）</dt><dd className="price">{yen(c.amountYen)}</dd></div>
             </dl>
           </section>
         ))}

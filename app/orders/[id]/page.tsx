@@ -10,10 +10,13 @@ import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
 import { ReturnForm } from "@/components/return-form";
 import { Totals } from "@/components/totals";
-import { yen } from "@/lib/format";
-import { dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
+import { ReviewForm } from "@/components/review-form";
+import { Stars } from "@/components/stars";
+import { points, yen } from "@/lib/format";
+import { chargedYen, dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
 import { getMember } from "@/lib/session";
+import { listMyReviews } from "@/lib/support";
 
 export const metadata: Metadata = { title: "注文の内容" };
 
@@ -44,6 +47,9 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
     );
   }
 
+  const delivered = order.sellerOrders.filter((s) => s.status === SellerOrderStatus.DELIVERED).map((s) => s.id);
+  const reviews = delivered.length > 0 ? await listMyReviews(delivered) : undefined;
+  const sum = (pick: (s: (typeof order.sellerOrders)[number]) => bigint) => order.sellerOrders.reduce((n, s) => n + pick(s), 0n);
   const address = order.shippingAddress;
   const all = (...statuses: SellerOrderStatus[]) => order.sellerOrders.every((s) => statuses.includes(s.status));
   const title = all(SellerOrderStatus.CANCELED) ? "注文を取り消しました"
@@ -85,7 +91,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                   </div>
                 ))}
                 <ul className="items">
-                  {s.lines.map((l) => (
+                  {s.lines.map((l, i) => (
                     <li key={l.skuId}>
                       <ProductImage src={l.imageUrl || undefined} alt={l.productName} />
                       <div>
@@ -93,12 +99,18 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                         <p className="sub">{l.skuName && `${l.skuName}　`}{String(l.quantity)}点</p>
                       </div>
                       <p className="price">{yen(l.amountYen)}</p>
+                      {reviews && delivered.includes(s.id) && s.lines.findIndex((o) => o.productId === l.productId) === i && (
+                        reviews.has(`${s.id}/${l.productId}`)
+                          ? <p className="sub review">あなたのレビュー <Stars ratingX10={reviews.get(`${s.id}/${l.productId}`)!.rating * 10} /></p>
+                          : <ReviewForm order={order.id} sellerOrder={s.id} product={l.productId} name={l.productName} />
+                      )}
                     </li>
                   ))}
                 </ul>
-                {s.cancelable && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={yen(s.totalYen)} />}
+                {s.cancelable && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={`${s.points > 0n ? `${points(s.points)}を戻し、` : ""}${yen(chargedYen(s))}`} />}
                 {s.status === SellerOrderStatus.PREPARING && <p className="sub after">発送の準備が始まったため、取り消せません。届いた後に、返品を申し込めます。</p>}
                 {d && <p className="after"><Link href={`/orders/${order.id}/invoices/${s.id}`}>請求書を見る</Link></p>}
+                <p className="after"><Link href={`/messages/new?order=${order.id}&shop=${s.id}`}>店舗に問い合わせる</Link></p>
                 {s.returnable && <ReturnForm sellerOrder={s.id} items={returnItems(s)} firstKey={randomUUID()} />}
               </section>
             );
@@ -106,7 +118,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         </div>
         <aside className="panel side">
           <h2>支払い</h2>
-          <Totals shops={order.sellerOrders} total={order.totalYen} />
+          <Totals shops={order.sellerOrders} mallDiscount={sum((s) => s.mallDiscountYen)} used={sum((s) => s.points)} couponName={order.couponName} total={order.totalYen} />
           {address && (
             <div>
               <h2>届け先</h2>

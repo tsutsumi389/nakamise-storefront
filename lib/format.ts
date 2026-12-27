@@ -1,6 +1,10 @@
 const yenFormat = new Intl.NumberFormat("ja-JP");
 
 export const yen = (n: bigint) => `${yenFormat.format(n)}円`;
+export const points = (n: bigint) => `${yenFormat.format(n)}ポイント`;
+
+/** 10倍した評価を 4.5 の形にする。 */
+export const ratingLabel = (x10: number) => (x10 / 10).toFixed(1);
 
 /** 価格の幅。販売中のSKUの税込み価格を渡す。 */
 export function priceRange(prices: bigint[]): string {
@@ -8,12 +12,6 @@ export function priceRange(prices: bigint[]): string {
   const min = prices.reduce((a, b) => (b < a ? b : a));
   const max = prices.reduce((a, b) => (b > a ? b : a));
   return min === max ? yen(min) : `${yen(min)}から${yen(max)}`;
-}
-
-/** 一覧で見せる短い価格。種類で価格が違うときは、いちばん安い価格だけを出す。 */
-export function priceFrom(prices: bigint[]): string {
-  if (new Set(prices).size < 2) return priceRange(prices);
-  return `${yen(prices.reduce((a, b) => (b < a ? b : a)))}から`;
 }
 
 /** 在庫の段階。色分けに使う。 */

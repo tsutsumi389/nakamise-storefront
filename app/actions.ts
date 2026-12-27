@@ -12,6 +12,7 @@ import * as orders from "@/lib/orders";
 import { env } from "@/lib/env";
 import { identity, memberTokens } from "@/lib/identity";
 import { readCookie, setCookie } from "@/lib/session";
+import * as support from "@/lib/support";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "");
 
@@ -73,10 +74,11 @@ export async function checkout(prev: CheckoutState, form: FormData): Promise<Che
     const res = await orders.placeOrder({
       lines: readLines(form.get("lines")), expectedTotalYen: /^\d{1,15}$/.test(total) ? BigInt(total) : 0n,
       shippingAddress, paymentMethodToken: card, returnUrl: `${env("PUBLIC_URL")}/orders/return`, idempotencyKey: prev.key,
+      couponCode: text(form, "coupon"), points: /^\d{1,9}$/.test(text(form, "points")) ? BigInt(text(form, "points")) : 0n,
     });
     if (!res.order) {
       revalidatePath("/", "layout");
-      return { ...again, key: randomUUID(), error: "価格、送料、在庫のどれかが変わりました。内容を確かめて、もう一度注文してください。" };
+      return { ...again, key: randomUUID(), error: "価格、送料、在庫、クーポン、ポイントのどれかが変わりました。内容を確かめて、もう一度注文してください。" };
     }
     if (res.order.status === OrderStatus.FAILED) {
       const why = failureLabel[res.order.failureReason] ?? failureLabel[OrderFailureReason.UNSPECIFIED];
@@ -124,6 +126,72 @@ export async function requestReturn(prev: ReturnState, form: FormData): Promise<
   }
   revalidatePath("/orders", "layout");
   return { key: randomUUID() };
+}
+
+export type MessageState = {
+  /** 送り直しても二重に送らないための鍵。 */
+  key: string;
+  subject?: string;
+  body?: string;
+  error?: string;
+};
+
+export async function startThread(prev: MessageState, form: FormData): Promise<MessageState> {
+  const [subject, body] = [text(form, "subject").trim(), text(form, "body").trim()];
+  const again = { key: prev.key, subject, body };
+  if (!subject || !body) return { ...again, error: "件名と内容を入力してください。" };
+  let id: string | undefined;
+  try {
+    id = (await support.startThread({ productId: text(form, "product"), orderId: text(form, "order"), sellerOrderId: text(form, "sellerOrder"), subject, body, idempotencyKey: prev.key }))?.id;
+  } catch (e) {
+    return { ...again, error: messageOf(e) };
+  }
+  revalidatePath("/messages", "layout");
+  redirect(`/messages/${id}`);
+}
+
+export async function sendMessage(prev: MessageState, form: FormData): Promise<MessageState> {
+  const body = text(form, "body").trim();
+  if (!body) return { key: prev.key, error: "内容を入力してください。" };
+  try {
+    const id = text(form, "thread");
+    await (form.has("escalate") ? support.escalateThread(id, body) : support.sendMessage(id, body, prev.key));
+  } catch (e) {
+    return { key: prev.key, body, error: messageOf(e) };
+  }
+  revalidatePath("/messages", "layout");
+  return { key: randomUUID() };
+}
+
+/** 開いたやり取りを、読んだことにする。 */
+export async function readThread(id: string) {
+  await support.markRead(id).catch((e: unknown) => console.error(e));
+  revalidatePath("/", "layout");
+}
+
+export type SendState = { done?: boolean; value?: string; body?: string; error?: string };
+
+export async function reportProduct(_: SendState, form: FormData): Promise<SendState> {
+  const [value, body] = [text(form, "reason"), text(form, "body").trim()];
+  if (!/^[1-9]$/.test(value) || !body) return { value, body, error: "理由を選び、くわしい内容を入力してください。" };
+  try {
+    await support.reportProduct({ productId: text(form, "product"), reason: Number(value), detail: body });
+  } catch (e) {
+    return { value, body, error: messageOf(e) };
+  }
+  return { done: true };
+}
+
+export async function postReview(_: SendState, form: FormData): Promise<SendState> {
+  const [value, body] = [text(form, "rating"), text(form, "body").trim()];
+  if (!/^[1-5]$/.test(value)) return { value, body, error: "星の数を選んでください。" };
+  try {
+    await support.postReview({ orderId: text(form, "order"), sellerOrderId: text(form, "sellerOrder"), productId: text(form, "product"), rating: Number(value), body });
+  } catch (e) {
+    return { value, body, error: messageOf(e) };
+  }
+  revalidatePath("/orders", "layout");
+  return { done: true };
 }
 
 export type AddressState = { key: string; address?: Address; makeDefault?: boolean; errors?: AddressErrors; error?: string };

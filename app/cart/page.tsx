@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CartItemForm } from "@/components/cart-item-form";
 import { ProductImage } from "@/components/product-image";
 import { Totals } from "@/components/totals";
-import { yen } from "@/lib/format";
+import { points, yen } from "@/lib/format";
 import { issueLabel } from "@/lib/order-text";
 import { getCart } from "@/lib/orders";
 
@@ -50,7 +50,8 @@ export default async function CartPage() {
           ))}
         </div>
         <aside className="panel side" aria-label="合計">
-          <Totals shops={cart.shops} total={cart.totalYen} />
+          <Totals shops={cart.shops} mallDiscount={0n} used={0n} couponName="" total={cart.totalYen} />
+          {cart.pointsToEarn > 0n && <p className="sub">{points(cart.pointsToEarn)}もらえます。クーポンとポイントは、次の画面で使えます。</p>}
           {cart.orderable ? (
             <Link href="/checkout" className="button">注文手続きへ進む</Link>
           ) : (

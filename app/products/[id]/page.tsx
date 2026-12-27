@@ -5,7 +5,9 @@ import { AddToCart } from "@/components/add-to-cart";
 import { TruckIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductImage } from "@/components/product-image";
-import { getAvailability, getCategories, getProduct, getShop, searchProducts } from "@/lib/api";
+import { Reviews } from "@/components/reviews";
+import { Stars } from "@/components/stars";
+import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
@@ -13,18 +15,21 @@ export async function generateMetadata({ params }: PageProps<"/products/[id]">):
   return { title: product?.content?.name, description: product?.content?.description.slice(0, 120) };
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[id]">) {
-  const product = await getProduct((await params).id);
+export default async function ProductPage({ params, searchParams }: PageProps<"/products/[id]">) {
+  const [{ id }, { reviews: page }] = await Promise.all([params, searchParams]);
+  const product = await getProduct(id);
   if (!product?.content) notFound();
   const { content, skus } = product;
-  const [shop, stock, categories, sameShop] = await Promise.all([
+  const [shop, stock, categories, sameShop, related, reviews] = await Promise.all([
     getShop(product.shopId),
     getAvailability(skus.map((s) => s.id)),
     getCategories(),
-    searchProducts({ shopId: product.shopId }),
+    searchProducts({ shopId: product.shopId, pageSize: 5 }),
+    listRelated(id),
+    listReviews(id, typeof page === "string" ? page : undefined),
   ]);
   const category = categories.find((c) => c.id === content.categoryId);
-  const others = (sameShop?.products ?? []).filter((p) => p.id !== product.id).slice(0, 4);
+  const others = (sameShop?.products ?? []).filter((p) => p.productId !== id).slice(0, 4);
 
   return (
     <>
@@ -43,6 +48,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
           <div>
             {shop && <Link href={`/shops/${shop.id}`} className="badge">{shop.profile?.name}</Link>}
             <h1>{content.name}</h1>
+            {reviews && reviews.count > 0n && <a href="#reviews" className="rating"><Stars ratingX10={reviews.ratingX10} count={reviews.count} /></a>}
             <p className="big price">{priceRange(skus.map((s) => s.priceYen))}<small>（税込み）</small></p>
           </div>
           <AddToCart
@@ -57,8 +63,19 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
             <h2>商品の説明</h2>
             <p className="text">{content.description || "説明はありません。"}</p>
           </div>
+          <p className="asks">
+            <Link href={`/messages/new?product=${id}`}>店舗に質問する</Link>
+            <Link href={`/products/${id}/report`} className="link">問題のある商品として知らせる</Link>
+          </p>
         </div>
       </article>
+      {reviews && <Reviews productId={id} reviews={reviews.reviews} next={reviews.nextPageToken} paged={typeof page === "string"} />}
+      {related.length > 0 && (
+        <section>
+          <div className="head"><h2>この商品を見た人へのおすすめ</h2></div>
+          <ProductGrid products={related} />
+        </section>
+      )}
       {others.length > 0 && (
         <section>
           <div className="head"><h2>同じ店舗の商品</h2></div>

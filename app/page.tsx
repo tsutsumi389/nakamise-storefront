@@ -1,54 +1,54 @@
 import Link from "next/link";
+import { Filters } from "@/components/filters";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopList } from "@/components/shop-list";
 import { getCategories, searchProducts } from "@/lib/api";
 import { listHref } from "@/lib/format";
-
-const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+import { isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const params = await searchParams;
-  const q = one(params.q)?.trim().slice(0, 100) || undefined;
-  const category = one(params.category) || undefined;
-  const page = one(params.page) || undefined;
-  const [categories, result] = await Promise.all([
-    getCategories(),
-    searchProducts({ query: q, categoryId: category, pageToken: page }),
-  ]);
+  const s = readSearch(await searchParams);
+  const [categories, result] = await Promise.all([getCategories(), searchProducts(s)]);
   const products = result?.products ?? [];
-  const current = categories.find((c) => c.id === category)?.name;
-  const heading = q ? `「${q}」の検索結果` : (current ?? "すべての商品");
+  const counts = new Map(result?.categories.map((c) => [c.categoryId, c.count]));
+  const current = categories.find((c) => c.id === s.category)?.name;
+  const heading = s.q ? `「${s.q}」の検索結果` : (current ?? "すべての商品");
+  // 条件を変えたら、最初のページに戻す。
+  const href = (change: SearchQuery) => listHref(toParams({ ...s, page: undefined, ...change }));
 
-  const top = !q && !category && !page;
-  const images = products.flatMap((p) => p.content?.imageUrls[0] ?? []);
+  const filtered = isFiltered(s);
+  const top = !s.q && !s.category && !s.page && !filtered;
+  const images = products.flatMap((p) => p.imageUrl || []);
 
   return (
     <>
       {top && <Hero images={images} />}
       <div className="head">
-        {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}
+        <div>
+          {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}
+          {!top && result && <p className="sub" role="status">{String(result.total)}件</p>}
+        </div>
         <nav className="chips" aria-label="カテゴリ">
-          <Link href={listHref({ q })} aria-current={category ? undefined : "page"}>すべて</Link>
-          {categories.map((c) => (
-            <Link key={c.id} href={listHref({ q, category: c.id })} aria-current={c.id === category ? "page" : undefined}>
-              {c.name}
-            </Link>
+          <Link href={href({ category: undefined })} aria-current={s.category ? undefined : "page"}>すべて</Link>
+          {categories.filter((c) => top || counts.has(c.id) || c.id === s.category).map((c) => (
+            <Link key={c.id} href={href({ category: c.id })} aria-current={c.id === s.category ? "page" : undefined}>{c.name}</Link>
           ))}
         </nav>
       </div>
+      <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} clear={filtered ? listHref({ q: s.q, category: s.category }) : undefined} />
       {products.length > 0 ? (
         <ProductGrid products={products} />
       ) : (
         <div className="empty">
-          <p>合う商品が見つかりませんでした。言葉を短くするか、すべての商品から探してください。</p>
+          <p>合う商品が見つかりませんでした。言葉を短くするか、条件を減らして探してください。</p>
           <Link href="/" className="button">すべての商品を見る</Link>
         </div>
       )}
-      {(page || result?.nextPageToken) && (
+      {(s.page || result?.nextPageToken) && (
         <nav className="pages" aria-label="ページ">
-          {page && <Link className="button quiet" href={listHref({ q, category })}>最初のページ</Link>}
-          {result?.nextPageToken && <Link className="button" href={listHref({ q, category, page: result.nextPageToken })}>次のページ</Link>}
+          {s.page && <Link className="button quiet" href={href({})}>最初のページ</Link>}
+          {result?.nextPageToken && <Link className="button" href={href({ page: result.nextPageToken })}>次のページ</Link>}
         </nav>
       )}
       {top && products.length > 0 && (

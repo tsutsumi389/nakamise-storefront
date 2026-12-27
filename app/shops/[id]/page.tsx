@@ -18,9 +18,9 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
   const shop = await getShop(id);
   if (!shop?.profile) notFound();
   const { profile, shippingRule } = shop;
-  const result = await searchProducts({ shopId: id, pageToken: typeof page === "string" ? page : undefined });
+  const result = await searchProducts({ shopId: id, page: typeof page === "string" ? page : undefined });
   const products = result?.products ?? [];
-  const images = [...new Set(products.flatMap((p) => p.content?.imageUrls[0] ?? []))].slice(0, 3);
+  const images = [...new Set(products.flatMap((p) => p.imageUrl || []))].slice(0, 3);
 
   return (
     <>
