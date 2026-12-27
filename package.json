@@ -19,6 +19,7 @@
     "@bufbuild/protobuf": "^2.17.0",
     "@connectrpc/connect": "^2.4.2",
     "@connectrpc/connect-node": "^2.4.2",
+    "@fontsource/line-seed-jp": "^6.0.0",
     "@nakamise/contracts": "https://codeload.github.com/tsutsumi389/nakamise-contracts/tar.gz/9a765ad1aa15463972e7b94ed8f98eb369ddbbeb",
     "next": "^16.5.3",
     "react": "^19.3.1",

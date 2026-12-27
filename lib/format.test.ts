@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listHref, priceRange, shippingLabel, stockLabel } from "./format.ts";
+import { listHref, priceFrom, priceRange, shippingLabel, stockLabel, stockLevel } from "./format.ts";
 
 test("価格の幅", () => {
   assert.equal(priceRange([1200n]), "1,200円");
   assert.equal(priceRange([3000n, 1200n, 1200n]), "1,200円から3,000円");
   assert.equal(priceRange([]), "販売中の種類がありません");
+});
+
+test("一覧の価格", () => {
+  assert.equal(priceFrom([1200n, 1200n]), "1,200円");
+  assert.equal(priceFrom([3000n, 1200n]), "1,200円から");
+  assert.equal(priceFrom([]), "販売中の種類がありません");
+});
+
+test("在庫の段階", () => {
+  assert.deepEqual([undefined, 0n, 5n, 6n].map(stockLevel), ["none", "none", "few", "many"]);
 });
 
 test("在庫の見せ方", () => {
