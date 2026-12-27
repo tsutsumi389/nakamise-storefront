@@ -1,21 +1,24 @@
 import { OrderStatus } from "@nakamise/contracts/order/v1/order_service";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
 import { yen } from "@/lib/format";
 import { dateLabel, sellerOrderLabel } from "@/lib/order-text";
 import { listOrders } from "@/lib/orders";
+import { getMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "注文履歴" };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/orders">) {
+  if (!(await getMember())) return <LoginGate title="ログインして注文を見る" next="/orders" />;
   const { page } = await searchParams;
   const res = await listOrders(typeof page === "string" ? page : undefined);
-  if (!res || res.orders.length === 0) {
+  if (res.orders.length === 0) {
     return (
       <div className="empty">
         <h1>注文はまだありません</h1>
-        <p>このブラウザーでした注文が、ここに並びます。</p>
+        <p>注文すると、ここに並びます。</p>
         <Link href="/" className="button">商品を探す</Link>
       </div>
     );

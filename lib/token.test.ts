@@ -1,41 +1,50 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, mock, test } from "node:test";
-import { forgetTokens, guestToken, visitorToken } from "./token.ts";
+import { test } from "node:test";
+import { tokenCache } from "./token.ts";
 
-const jwt = (exp: number) => `h.${Buffer.from(JSON.stringify({ exp })).toString("base64url")}.s`;
 const now = 1_800_000_000_000;
 
-beforeEach(() => {
-  process.env.GUEST_TOKEN_URL = "http://auth.test/token";
-  forgetTokens();
-});
-afterEach(() => mock.restoreAll());
+function counting(expiresAt = now + 600_000) {
+  const keys: string[] = [];
+  const cache = tokenCache(async (key) => {
+    keys.push(key);
+    return { token: `${key}-${keys.length}`, expiresAt, extra: undefined };
+  });
+  return { keys, cache };
+}
 
 test("期限の1分前までは使い回し、過ぎたら取り直す", async () => {
-  const fetched = mock.method(globalThis, "fetch", async () => new Response(jwt(now / 1000 + 600)));
-  await guestToken(now);
-  await guestToken(now + 500_000);
-  assert.equal(fetched.mock.callCount(), 1);
-  await guestToken(now + 545_000);
-  assert.equal(fetched.mock.callCount(), 2);
+  const { keys, cache } = counting();
+  await cache.get("a", now);
+  assert.equal((await cache.get("a", now + 500_000)).token, "a-1");
+  assert.equal((await cache.get("a", now + 545_000)).token, "a-2");
+  assert.equal(keys.length, 2);
+});
+
+test("同時に呼ばれても、取得は1回にまとめる", async () => {
+  const { keys, cache } = counting();
+  await Promise.all([cache.get("a", now), cache.get("a", now), cache.get("a", now)]);
+  await Promise.all([cache.get("a", now + 545_000), cache.get("a", now + 545_000)]);
+  assert.equal(keys.length, 2);
+});
+
+test("人ごとに別のトークンを取り、捨てた人だけ取り直す", async () => {
+  const { keys, cache } = counting();
+  await cache.get("a", now);
+  await cache.get("b", now);
+  cache.forget("a");
+  await cache.get("a", now);
+  await cache.get("b", now);
+  assert.deepEqual(keys, ["a", "b", "a"]);
 });
 
 test("失敗した結果は残さない", async () => {
-  let status = 500;
-  mock.method(globalThis, "fetch", async () => new Response(jwt(now / 1000 + 600), { status }));
-  await assert.rejects(guestToken(now));
-  status = 200;
-  assert.ok(await guestToken(now));
-});
-
-test("ブラウザーごとに別のトークンを取り、それぞれ使い回す", async () => {
-  process.env.VISITOR_TOKEN_URL = "http://auth.test/token?kind=member";
-  const fetched = mock.method(globalThis, "fetch", async () => new Response(jwt(now / 1000 + 600)));
-  await visitorToken("a", now);
-  await visitorToken("b", now);
-  await visitorToken("a", now);
-  assert.deepEqual(fetched.mock.calls.map((c) => String(c.arguments[0])), [
-    "http://auth.test/token?kind=member&sub=visitor-a",
-    "http://auth.test/token?kind=member&sub=visitor-b",
-  ]);
+  let fail = true;
+  const cache = tokenCache(async () => {
+    if (fail) throw new Error("失敗");
+    return { token: "t", expiresAt: now + 600_000, extra: undefined };
+  });
+  await assert.rejects(cache.get("a", now));
+  fail = false;
+  assert.equal((await cache.get("a", now)).token, "t");
 });

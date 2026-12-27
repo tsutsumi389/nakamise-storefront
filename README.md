@@ -2,18 +2,20 @@
 
 お客さまの購入画面です。商品を探し、複数の店舗の商品をまとめて注文し、店舗ごとに取り消せます。
 
-ログインの仕組みはまだありません。カートと注文の持ち主は、ブラウザーごとの番号（スクリプトから読めない Cookie）で見分けます。identity ができたら、会員のログインに置き換えます。
+カートはログインの前から使えます。注文するときに、会員のログインが要ります。ログイン前のカートは、ログインすると会員のカートに合わさります。
+ログインは [nakamise-identity](https://github.com/tsutsumi389/nakamise-identity) に任せ、この画面は、ログインを続けるための値をスクリプトから読めない Cookie に入れるだけです。
 
 ## 開発
 
-[nakamise-platform](https://github.com/tsutsumi389/nakamise-platform) で `make up` を実行してから、次を実行します。
+[nakamise-platform](https://github.com/tsutsumi389/nakamise-platform) で `make up` を実行し、`docker compose stop storefront` で購入画面だけを止めてから、次を実行します。
 
 ```sh
 npm ci
 API_URL=http://127.0.0.1:18080 \
-GUEST_TOKEN_URL='http://127.0.0.1:18081/token?sub=guest&kind=member' \
-VISITOR_TOKEN_URL='http://127.0.0.1:18081/token?kind=member' \
-npm run dev
+IDENTITY_URL=http://127.0.0.1:18081 \
+CLIENT_SECRET=local-only \
+PUBLIC_URL=http://127.0.0.1:13000 \
+npm run dev -- -p 13000
 ```
 
 確認は `make check` です。
@@ -23,8 +25,9 @@ npm run dev
 | 名前 | 内容 |
 |---|---|
 | `API_URL` | API の入口 |
-| `GUEST_TOKEN_URL` | 商品を見るための、全員で共通のトークンの取得先 |
-| `VISITOR_TOKEN_URL` | カートと注文のための、ブラウザーごとのトークンの取得先。`sub` を付けて呼ぶ |
+| `IDENTITY_URL` | identity の場所 |
+| `CLIENT_SECRET` | identity に登録した、この画面の秘密の値 |
+| `PUBLIC_URL` | ブラウザーで開くURL。identity に登録したものと同じにする |
 
 ## 見た目
 

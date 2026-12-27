@@ -4,16 +4,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
+import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
 import { Totals } from "@/components/totals";
 import { yen } from "@/lib/format";
 import { dateLabel, failureLabel, isPending, refundLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
+import { getMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "注文の内容" };
 
 export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
-  const res = await resumeOrder((await params).id);
+  const { id } = await params;
+  if (!(await getMember())) return <LoginGate title="ログインして注文を見る" next={`/orders/${id}`} />;
+  const res = await resumeOrder(id);
   if (!res?.order) notFound();
   const { order, actionUrl } = res;
 

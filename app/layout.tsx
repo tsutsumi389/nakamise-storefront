@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AccountLinks } from "@/components/account-links";
 import { CartLink, CartLinkView } from "@/components/cart-link";
 import { Lantern, SearchIcon } from "@/components/icons";
 import "@fontsource/line-seed-jp/400.css";
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <button type="submit" aria-label="探す"><SearchIcon /></button>
           </Form>
           <nav className="mine" aria-label="買い物">
-            <Link href="/orders">注文履歴</Link>
+            <Suspense><AccountLinks /></Suspense>
             <Suspense fallback={<CartLinkView count={0n} />}><CartLink /></Suspense>
           </nav>
         </header>

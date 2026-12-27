@@ -5,22 +5,21 @@ import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { InventoryService } from "@nakamise/contracts/inventory/v1/inventory_service";
 import { SellerService } from "@nakamise/contracts/seller/v1/seller_service";
 import { cache } from "react";
-import { forgetTokens, guestToken } from "./token";
+import { env } from "./env";
+import { browsing, guestTokens } from "./identity";
 
 const authenticate: Interceptor = (next) => async (req) => {
-  req.header.set("Authorization", `Bearer ${await guestToken()}`);
+  req.header.set("Authorization", `Bearer ${(await guestTokens.get(browsing)).token}`);
   try {
     return await next(req);
   } catch (e) {
-    if (ConnectError.from(e).code === Code.Unauthenticated) forgetTokens();
+    if (ConnectError.from(e).code === Code.Unauthenticated) guestTokens.forget(browsing);
     throw e;
   }
 };
 
 function clients() {
-  const baseUrl = process.env.API_URL;
-  if (!baseUrl) throw new Error("環境変数 API_URL が設定されていません");
-  const transport = createConnectTransport({ baseUrl, httpVersion: "1.1", interceptors: [authenticate], defaultTimeoutMs: 5_000 });
+  const transport = createConnectTransport({ baseUrl: env("API_URL"), httpVersion: "1.1", interceptors: [authenticate], defaultTimeoutMs: 5_000 });
   return {
     catalog: createClient(CatalogService, transport),
     inventory: createClient(InventoryService, transport),

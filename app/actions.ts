@@ -7,7 +7,9 @@ import { redirect } from "next/navigation";
 import { type Address, type AddressErrors, checkAddress, readAddress, readLines } from "@/lib/checkout";
 import { failureLabel } from "@/lib/order-text";
 import { cancelSellerOrder, messageOf, placeOrder, setCartItem } from "@/lib/orders";
-import { origin } from "@/lib/visitor";
+import { env } from "@/lib/env";
+import { identity, memberTokens } from "@/lib/identity";
+import { readCookie, setCookie } from "@/lib/session";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "");
 
@@ -60,7 +62,7 @@ export async function checkout(prev: CheckoutState, form: FormData): Promise<Che
   try {
     const res = await placeOrder({
       lines: readLines(form.get("lines")), expectedTotalYen: /^\d{1,15}$/.test(total) ? BigInt(total) : 0n,
-      shippingAddress: address, paymentMethodToken: card, returnUrl: `${await origin()}/orders/return`, idempotencyKey: prev.key,
+      shippingAddress: address, paymentMethodToken: card, returnUrl: `${env("PUBLIC_URL")}/orders/return`, idempotencyKey: prev.key,
     });
     if (!res.order) {
       revalidatePath("/", "layout");
@@ -86,4 +88,16 @@ export async function cancel(_: CartState, form: FormData): Promise<CartState> {
   }
   revalidatePath("/orders", "layout");
   return {};
+}
+
+/** ログイン画面の側も終わらせてから、最初の画面に戻る。 */
+export async function logout() {
+  const sessionToken = await readCookie("session");
+  let next = "/";
+  if (sessionToken) {
+    next = (await identity().logout({ sessionToken })).logoutUrl;
+    memberTokens.forget(sessionToken);
+  }
+  await setCookie("session", "");
+  redirect(next);
 }
