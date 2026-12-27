@@ -1,0 +1,43 @@
+/*
+ * 見た目の決まりごと。色、文字、余白、角の丸みはここだけで決める。
+ * 出店者と運営の画面を作るときも、このファイルを使って見た目をそろえる。
+ */
+:root {
+  color-scheme: light;
+
+  /* 色。朱は、ブランドと、残りわずかの在庫やお知らせにだけ使う。 */
+  --ink: #18181b;
+  --mute: #62626b;
+  --line: #e4e4e8;
+  --ground: #fff;
+  --soft: #f4f4f6;
+  --brand: #d92f1a;
+  --brand-deep: #b32110;
+  --brand-soft: #fdecea;
+  --on-brand: #fff;
+  --ok: #12805c;
+
+  /* 文字 */
+  --font: "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic Medium", sans-serif;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-2xl: clamp(2rem, 1.3rem + 3vw, 3.5rem);
+
+  /* 余白 */
+  --gap-s: 8px;
+  --gap-m: 16px;
+  --gap-l: 24px;
+  --gap-xl: 48px;
+  --section: clamp(56px, 7vw, 96px);
+  --gutter: max(16px, calc((100vw - 1240px) / 2), 3vw);
+
+  /* 形 */
+  --round-s: 10px;
+  --round-m: 16px;
+  --round-l: 28px;
+  --round-full: 999px;
+  --lift: 0 12px 32px -12px rgb(24 24 27 / 0.22);
+  --ease: 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}

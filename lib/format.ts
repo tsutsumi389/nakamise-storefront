@@ -10,10 +10,21 @@ export function priceRange(prices: bigint[]): string {
   return min === max ? yen(min) : `${yen(min)}から${yen(max)}`;
 }
 
+/** 一覧で見せる短い価格。種類で価格が違うときは、いちばん安い価格だけを出す。 */
+export function priceFrom(prices: bigint[]): string {
+  if (new Set(prices).size < 2) return priceRange(prices);
+  return `${yen(prices.reduce((a, b) => (b < a ? b : a)))}から`;
+}
+
+/** 在庫の段階。色分けに使う。 */
+export function stockLevel(available: bigint | undefined): "none" | "few" | "many" {
+  if (available === undefined || available <= 0n) return "none";
+  return available <= 5n ? "few" : "many";
+}
+
 /** 在庫の見せ方。正確な数は、残りが少ないときだけ見せる。 */
 export function stockLabel(available: bigint | undefined): string {
-  if (available === undefined || available <= 0n) return "売り切れ";
-  return available <= 5n ? `残り${available}点` : "在庫あり";
+  return { none: "売り切れ", few: `残り${available}点`, many: "在庫あり" }[stockLevel(available)];
 }
 
 export function shippingLabel(flatFee: bigint, freeThreshold: bigint): string {
