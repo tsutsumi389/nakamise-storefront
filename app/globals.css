@@ -263,10 +263,6 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 .invoice th, .invoice td { padding: 10px 0 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 .invoice th { color: var(--mute); font-size: var(--text-s); font-weight: 400; }
 .invoice th:first-child, .invoice td:first-child { padding-left: 0; text-align: left; white-space: normal; }
-@media print {
-  .bar, .footer, .crumbs, .no-print { display: none; }
-  .invoice { max-width: none; padding: 0; border: 0; }
-}
 
 /* 店舗 */
 .cover { display: grid; grid-template-columns: 1fr minmax(0, 460px); align-items: center; gap: var(--gap-l) var(--gap-xl); padding: clamp(28px, 5vw, 64px); margin-bottom: clamp(32px, 4vw, 56px); border-radius: var(--round-l); background: var(--soft); }
@@ -303,3 +299,8 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 }
 @media (min-width: 720px) { .detail { position: sticky; top: 104px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media print {
+  .bar, .footer, .crumbs, .no-print { display: none; }
+  .invoice { max-width: none; padding: 0; border: 0; }
+}
