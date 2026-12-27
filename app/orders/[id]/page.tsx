@@ -8,10 +8,12 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
 import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
+import { Progress } from "@/components/progress";
 import { ReturnForm } from "@/components/return-form";
 import { Totals } from "@/components/totals";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
+import { Steps } from "@/components/steps";
 import { points, yen } from "@/lib/format";
 import { chargedYen, dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
@@ -52,16 +54,23 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const sum = (pick: (s: (typeof order.sellerOrders)[number]) => bigint) => order.sellerOrders.reduce((n, s) => n + pick(s), 0n);
   const address = order.shippingAddress;
   const all = (...statuses: SellerOrderStatus[]) => order.sellerOrders.every((s) => statuses.includes(s.status));
-  const title = all(SellerOrderStatus.CANCELED) ? "注文を取り消しました"
-    : all(SellerOrderStatus.CANCELED, SellerOrderStatus.SHIPPED, SellerOrderStatus.DELIVERED) ? "注文の内容" : "注文を受け付けました";
+  // どの店舗もまだ動いていない間だけ、注文の直後の画面として見せる。
+  const fresh = all(SellerOrderStatus.CONFIRMED);
+  const title = all(SellerOrderStatus.CANCELED) ? "注文を取り消しました" : fresh ? "注文を受け付けました" : "注文の内容";
   return (
     <>
       {isPending(order) && <AutoRefresh />}
-      <nav className="crumbs" aria-label="いまの場所"><Link href="/orders">注文履歴</Link></nav>
+      {fresh ? <Steps now={2} /> : <nav className="crumbs" aria-label="いまの場所"><Link href="/orders">注文履歴</Link></nav>}
       <div className="head">
         <h1>{title}</h1>
         <p className="sub">注文番号 {order.number}　{dateLabel(order.placedAt?.seconds)}</p>
       </div>
+      {fresh && (
+        <div className="done added">
+          <span>ありがとうございます。店舗ごとに発送し、発送したらメールで知らせます。</span>
+          <Link href="/" className="button quiet">買い物を続ける</Link>
+        </div>
+      )}
       <div className="split">
         <div className="stack">
           {order.sellerOrders.map((s) => {
@@ -73,6 +82,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                   <h2 id={`order-${s.id}`}><Link href={`/shops/${s.shopId}`}>{s.shopName}</Link></h2>
                   <span className="state" data-canceled={s.status === SellerOrderStatus.CANCELED || undefined}>{sellerOrderLabel(s)}</span>
                 </div>
+                <Progress order={s} />
                 {s.cancelReason && <p className="sub">理由: {s.cancelReason}</p>}
                 {refund && <p className="done">{refund}</p>}
                 {d && (
@@ -107,10 +117,12 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                     </li>
                   ))}
                 </ul>
+                <div className="row after">
+                  <Link href={`/messages/new?order=${order.id}&shop=${s.id}`} className="button quiet small">店舗に問い合わせる</Link>
+                  {d && <Link href={`/orders/${order.id}/invoices/${s.id}`} className="button quiet small">請求書を見る</Link>}
+                </div>
                 {s.cancelable && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={`${s.points > 0n ? `${points(s.points)}を戻し、` : ""}${yen(chargedYen(s))}`} />}
                 {s.status === SellerOrderStatus.PREPARING && <p className="sub after">発送の準備が始まったため、取り消せません。届いた後に、返品を申し込めます。</p>}
-                {d && <p className="after"><Link href={`/orders/${order.id}/invoices/${s.id}`}>請求書を見る</Link></p>}
-                <p className="after"><Link href={`/messages/new?order=${order.id}&shop=${s.id}`}>店舗に問い合わせる</Link></p>
                 {s.returnable && <ReturnForm sellerOrder={s.id} items={returnItems(s)} firstKey={randomUUID()} />}
               </section>
             );

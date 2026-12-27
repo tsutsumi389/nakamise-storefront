@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountNav } from "@/components/account-nav";
 import { AddressActions } from "@/components/address-actions";
 import { AddressText } from "@/components/address-text";
 import { LoginGate } from "@/components/login-gate";
@@ -13,15 +14,17 @@ export default async function AddressesPage() {
   const addresses = await listAddresses();
   if (addresses.length === 0) {
     return (
+      <><AccountNav current="/addresses" />
       <div className="empty">
         <h1>届け先はまだありません</h1>
         <p>登録しておくと、注文のときに選ぶだけで済みます。</p>
         <Link href="/addresses/new" className="button">届け先を加える</Link>
-      </div>
+      </div></>
     );
   }
   return (
     <>
+      <AccountNav current="/addresses" />
       <div className="head"><h1>届け先</h1><Link href="/addresses/new" className="button">届け先を加える</Link></div>
       <ul className="book">
         {addresses.map((a) => a.content && (

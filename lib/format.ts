@@ -32,6 +32,11 @@ export function shippingLabel(flatFee: bigint, freeThreshold: bigint): string {
     : `送料${yen(flatFee)}`;
 }
 
+/** あといくら買うと送料無料になるか。すでに無料か、無料にならない店舗では undefined。 */
+export function untilFreeShipping(itemsTotal: bigint, fee: bigint, freeThreshold: bigint | undefined): bigint | undefined {
+  return freeThreshold && fee > 0n && itemsTotal > 0n && itemsTotal < freeThreshold ? freeThreshold - itemsTotal : undefined;
+}
+
 /** 一覧のURLを作る。空の条件は入れない。 */
 export function listHref(params: Record<string, string | undefined>): string {
   const q = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1]));

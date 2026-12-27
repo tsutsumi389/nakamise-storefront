@@ -53,7 +53,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           </div>
           <AddToCart
             skus={skus.map((s) => ({
-              id: s.id, name: s.name || content.name, price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
+              id: s.id, name: s.name || (skus.length > 1 ? content.name : ""), price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
             }))}
           />
           {shop?.shippingRule && (

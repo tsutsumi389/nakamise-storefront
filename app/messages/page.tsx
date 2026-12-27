@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountNav } from "@/components/account-nav";
 import { LoginGate } from "@/components/login-gate";
 import { dateLabel } from "@/lib/order-text";
 import { getMember } from "@/lib/session";
@@ -14,15 +15,17 @@ export default async function MessagesPage({ searchParams }: PageProps<"/message
   const res = await listThreads(typeof page === "string" ? page : undefined);
   if (res.threads.length === 0) {
     return (
+      <><AccountNav current="/messages" />
       <div className="empty">
         <h1>メッセージはまだありません</h1>
         <p>商品や注文の画面から、店舗に質問できます。</p>
         <Link href="/orders" className="button">注文履歴を見る</Link>
-      </div>
+      </div></>
     );
   }
   return (
     <div className="narrow">
+      <AccountNav current="/messages" />
       <div className="head"><h1>メッセージ</h1></div>
       <ul className="threads">
         {res.threads.map((t) => (

@@ -30,6 +30,16 @@ export function sellerOrderLabel(s: SellerOrder): string {
   }
 }
 
+const stages = [
+  [SellerOrderStatus.CONFIRMED, "注文"], [SellerOrderStatus.PREPARING, "発送の準備"], [SellerOrderStatus.SHIPPED, "発送"], [SellerOrderStatus.DELIVERED, "お届け"],
+] as const;
+
+/** 注文から届くまでの段階。取り消したか、支払いが済んでいなければ空。 */
+export function progressOf(s: Pick<SellerOrder, "status">): { text: string; done: boolean; now: boolean }[] {
+  const at = stages.findIndex(([status]) => status === s.status);
+  return at < 0 ? [] : stages.map(([, text], i) => ({ text, done: i <= at, now: i === at }));
+}
+
 /** 返金の進み具合。取り消していなければ undefined。 */
 export function refundLabel(s: SellerOrder, yen: (n: bigint) => string): string | undefined {
   if (s.status !== SellerOrderStatus.CANCELED) return undefined;

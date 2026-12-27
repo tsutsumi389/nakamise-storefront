@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useEffect, useRef } from "react";
+import { type FormEvent, type ReactNode, useActionState, useEffect, useRef, useState } from "react";
 import { checkout } from "@/app/actions";
 import { testCards } from "@/lib/checkout";
 import { AddressFields } from "./address-fields";
@@ -11,9 +11,29 @@ type Props = { firstKey: string; lines: string; total: string; totalLabel: strin
 export function CheckoutForm({ firstKey, lines, total, totalLabel, addresses, coupon, points, discount, children }: Props) {
   const [state, action, pending] = useActionState(checkout, { key: firstKey });
   const alert = useRef<HTMLParagraphElement>(null);
-  useEffect(() => { if (state.error) alert.current?.focus(); }, [state]);
+  const form = useRef<HTMLFormElement>(null);
+  const [changed, setChanged] = useState(false);
+  const told = useRef<string>(undefined);
+  // 直す欄があれば、そこへ移る。
+  useEffect(() => {
+    if (state.error) (form.current?.querySelector<HTMLElement>("[data-field][aria-invalid]") ?? alert.current)?.focus();
+  }, [state]);
+  // 入力したクーポンやポイントが支払う額に入っていないまま、注文を確定させない。
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const inputs = [...e.currentTarget.querySelectorAll<HTMLInputElement>("[data-applied]")];
+    const typed = inputs.map((i) => i.value.trim().toUpperCase()).join();
+    const busy = !!e.currentTarget.querySelector("[aria-busy=true]");
+    const waiting = typed !== inputs.map((i) => i.dataset.applied).join();
+    // 上限を超えたポイントは反映しても入力と合わない。1回知らせたら、同じ入力では止めない。
+    if (!busy && (!waiting || told.current === typed)) return setChanged(false);
+    e.preventDefault();
+    if (busy) return;
+    told.current = typed;
+    setChanged(true);
+    e.currentTarget.querySelector<HTMLButtonElement>("[data-apply]")?.click();
+  };
   return (
-    <form action={action} className="split" noValidate>
+    <form action={action} onSubmit={onSubmit} ref={form} className="split numbered" noValidate>
       <input type="hidden" name="lines" value={lines} />
       <input type="hidden" name="total" value={total} />
       <input type="hidden" name="coupon" value={coupon} />
@@ -72,6 +92,7 @@ export function CheckoutForm({ firstKey, lines, total, totalLabel, addresses, co
       </div>
       <aside className="panel side">
         {children}
+        {changed && <p className="notice" role="alert">入力したクーポンとポイントを、支払う額に反映しました。額を確かめて、もう一度押してください。</p>}
         <button type="submit" className="button" disabled={pending}>{pending ? "支払いを確認しています" : `${totalLabel}で注文を確定する`}</button>
       </aside>
     </form>

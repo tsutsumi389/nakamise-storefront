@@ -2,9 +2,12 @@ import { CartIssue } from "@nakamise/contracts/order/v1/order_service";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CartItemForm } from "@/components/cart-item-form";
+import { TruckIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
+import { Steps } from "@/components/steps";
 import { Totals } from "@/components/totals";
-import { points, yen } from "@/lib/format";
+import { getShop } from "@/lib/api";
+import { points, untilFreeShipping, yen } from "@/lib/format";
 import { issueLabel } from "@/lib/order-text";
 import { getCart } from "@/lib/orders";
 
@@ -21,13 +24,17 @@ export default async function CartPage() {
       </div>
     );
   }
+  // 送料の決まりを読めなくても、カートは見せる。
+  const rules = new Map(await Promise.all(cart.shops.map(async (s) => [s.shopId, (await getShop(s.shopId).catch((e: unknown) => { console.error(e); return undefined; }))?.shippingRule] as const)));
   return (
     <>
+      <Steps now={0} />
       <div className="head"><h1>カート</h1></div>
       <div className="split">
         <div className="stack">
-          {cart.shops.map((shop) => (
-            <section key={shop.shopId} className="panel" aria-labelledby={`shop-${shop.shopId}`}>
+          {cart.shops.map((shop) => {
+            const rest = untilFreeShipping(shop.itemsTotalYen, shop.shippingFeeYen, rules.get(shop.shopId)?.freeThresholdYen);
+            return <section key={shop.shopId} className="panel" aria-labelledby={`shop-${shop.shopId}`}>
               <h2 id={`shop-${shop.shopId}`}><Link href={`/shops/${shop.shopId}`}>{shop.shopName}</Link></h2>
               <ul className="items">
                 {shop.lines.map((l) => {
@@ -46,14 +53,18 @@ export default async function CartPage() {
                   );
                 })}
               </ul>
-            </section>
-          ))}
+              {rest !== undefined && <p className="until"><TruckIcon /><span>あと<strong>{yen(rest)}</strong>で、この店舗の送料が無料になります。<Link href={`/shops/${shop.shopId}`}>店舗の商品を見る</Link></span></p>}
+            </section>;
+          })}
         </div>
         <aside className="panel side" aria-label="合計">
           <Totals shops={cart.shops} mallDiscount={0n} used={0n} couponName="" total={cart.totalYen} />
           {cart.pointsToEarn > 0n && <p className="sub">{points(cart.pointsToEarn)}もらえます。クーポンとポイントは、次の画面で使えます。</p>}
           {cart.orderable ? (
-            <Link href="/checkout" className="button">注文手続きへ進む</Link>
+            <div className="go">
+              <p aria-hidden="true"><span className="sub">合計（税込み）</span><span className="price">{yen(cart.totalYen)}</span></p>
+              <Link href="/checkout" className="button">注文手続きへ進む</Link>
+            </div>
           ) : (
             <p className="notice">注文できない商品があります。数量を変えるか、カートから外してください。</p>
           )}

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
 import { type CouponChoice, DiscountForm } from "@/components/discount-form";
 import { LoginGate } from "@/components/login-gate";
+import { Steps } from "@/components/steps";
 import { Totals } from "@/components/totals";
 import { listAddresses } from "@/lib/addresses";
 import { listCoupons } from "@/lib/api";
@@ -35,7 +37,8 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const applied = cart.couponName ? code.toUpperCase() : "";
   return (
     <>
-      <div className="head"><h1>注文手続き</h1></div>
+      <Steps now={1} />
+      <div className="head"><h1>注文手続き</h1><Link href="/cart" className="link">カートに戻って直す</Link></div>
       <CheckoutForm
         firstKey={randomUUID()} lines={JSON.stringify(lines)} total={String(cart.totalYen)} totalLabel={yen(cart.totalYen)} addresses={addresses}
         coupon={applied} points={String(cart.points)}

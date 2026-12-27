@@ -1,4 +1,5 @@
 import { SortOrder } from "@nakamise/contracts/search/v1/search_service";
+import { ratingLabel, yen as yenLabel } from "./format.ts";
 
 /** 商品を探す条件。URLの問い合わせの部分と、そのまま行き来する。 */
 export type SearchQuery = {
@@ -43,6 +44,16 @@ export function searchParams(s: SearchQuery): Record<string, string | undefined>
     q: s.q, category: s.category, sort: sorts.find((o) => o.value === s.sort)?.key, min: s.min?.toString(), max: s.max?.toString(),
     stock: s.stock ? "1" : undefined, rating: s.rating?.toString(), page: s.page,
   };
+}
+
+/** いま効いている絞り込みと、それだけを外すための変更。 */
+export function activeFilters(s: SearchQuery): { text: string; without: SearchQuery }[] {
+  const { min, max } = s;
+  return [
+    ...(min || max ? [{ text: `${min ? `${yenLabel(min)}から` : ""}${max ? `${yenLabel(max)}まで` : ""}`, without: { min: undefined, max: undefined } }] : []),
+    ...(s.rating ? [{ text: `評価${ratingLabel(s.rating)}以上`, without: { rating: undefined } }] : []),
+    ...(s.stock ? [{ text: "在庫あり", without: { stock: undefined } }] : []),
+  ];
 }
 
 /** 絞り込みと並べ替えをしているか。 */

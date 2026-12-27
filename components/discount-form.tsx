@@ -57,19 +57,19 @@ export function DiscountForm({ coupons, code, applied, issue, points, balance, m
       )}
       <div className="field">
         <label htmlFor="coupon">クーポンのコード</label>
-        <input id="coupon" ref={couponInput} key={`c${code}`} defaultValue={code} maxLength={20} autoComplete="off" autoCapitalize="characters" onKeyDown={onKeyDown} aria-invalid={!!issue || undefined} aria-describedby={issue ? "coupon-issue" : undefined} />
+        <input id="coupon" ref={couponInput} key={`c${code}`} defaultValue={code} data-applied={code} maxLength={20} autoComplete="off" autoCapitalize="characters" onKeyDown={onKeyDown} aria-invalid={!!issue || undefined} aria-describedby={issue ? "coupon-issue" : undefined} />
         {issue && <p className="error" id="coupon-issue" role="alert">{issue}</p>}
       </div>
       <div className="field">
         <label htmlFor="points">使うポイント</label>
         <p className="sub">{balance}持っています。1ポイントを1円として使えます。</p>
         <span className="range">
-          <input id="points" ref={pointsInput} key={`p${points}`} defaultValue={points} inputMode="numeric" autoComplete="off" onKeyDown={onKeyDown} />
+          <input id="points" ref={pointsInput} key={`p${points}`} defaultValue={points} data-applied={points} inputMode="numeric" autoComplete="off" onKeyDown={onKeyDown} />
           {max !== "0" && <button type="button" className="link" disabled={pending} onClick={() => apply(couponInput.current?.value ?? "", max)}>すべて使う</button>}
         </span>
         {over && <p className="error" role="alert">{over}</p>}
       </div>
-      <div><button type="button" className="button quiet" disabled={pending} onClick={both}>{pending ? "計算しています" : "支払う額に反映する"}</button></div>
+      <div><button type="button" className="button quiet" data-apply disabled={pending} onClick={both}>{pending ? "計算しています" : "支払う額に反映する"}</button></div>
       <p className="hidden" role="status">{pending ? "" : applied ? `${applied}を使っています` : ""}</p>
     </fieldset>
   );
