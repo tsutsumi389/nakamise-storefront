@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/add-to-cart";
 import { TruckIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductImage } from "@/components/product-image";
@@ -44,18 +45,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
             <h1>{content.name}</h1>
             <p className="big price">{priceRange(skus.map((s) => s.priceYen))}<small>（税込み）</small></p>
           </div>
-          <div>
-            <h2>種類と在庫</h2>
-            <ul className="skus">
-              {skus.map((s) => (
-                <li key={s.id}>
-                  <span>{s.name || content.name}</span>
-                  <span className="price">{yen(s.priceYen)}</span>
-                  <span className="stock" data-level={stockLevel(stock.get(s.id))}>{stockLabel(stock.get(s.id))}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <AddToCart
+            skus={skus.map((s) => ({
+              id: s.id, name: s.name || content.name, price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
+            }))}
+          />
           {shop?.shippingRule && (
             <p className="delivery"><TruckIcon />{shippingLabel(shop.shippingRule.flatFeeYen, shop.shippingRule.freeThresholdYen)}</p>
           )}

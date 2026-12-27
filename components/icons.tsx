@@ -16,3 +16,7 @@ export const Lantern = () => (
     <path d="M1 12h24M1 20h24" stroke="#fff" strokeWidth="2" />
   </svg>
 );
+
+export const CartIcon = () => (
+  <svg {...line} width={24} height={24}><path d="M3 4h2.5l2.2 11h10.1L20 7.5H6.2" /><circle cx="9" cy="19.5" r="1.5" /><circle cx="17" cy="19.5" r="1.5" /></svg>
+);

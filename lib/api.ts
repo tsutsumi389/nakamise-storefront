@@ -5,14 +5,14 @@ import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { InventoryService } from "@nakamise/contracts/inventory/v1/inventory_service";
 import { SellerService } from "@nakamise/contracts/seller/v1/seller_service";
 import { cache } from "react";
-import { forgetToken, guestToken } from "./token";
+import { forgetTokens, guestToken } from "./token";
 
 const authenticate: Interceptor = (next) => async (req) => {
   req.header.set("Authorization", `Bearer ${await guestToken()}`);
   try {
     return await next(req);
   } catch (e) {
-    if (ConnectError.from(e).code === Code.Unauthenticated) forgetToken();
+    if (ConnectError.from(e).code === Code.Unauthenticated) forgetTokens();
     throw e;
   }
 };

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import { Suspense } from "react";
+import { CartLink, CartLinkView } from "@/components/cart-link";
 import { Lantern, SearchIcon } from "@/components/icons";
 import "@fontsource/line-seed-jp/400.css";
 import "@fontsource/line-seed-jp/700.css";
@@ -23,11 +25,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <input id="q" name="q" type="search" maxLength={100} placeholder="商品名で探す" />
             <button type="submit" aria-label="探す"><SearchIcon /></button>
           </Form>
+          <nav className="mine" aria-label="買い物">
+            <Link href="/orders">注文履歴</Link>
+            <Suspense fallback={<CartLinkView count={0n} />}><CartLink /></Suspense>
+          </nav>
         </header>
         <main id="main">{children}</main>
         <footer className="footer">
           <Link href="/" className="logo"><Lantern />仲見世</Link>
-          <p>価格はすべて税込みです。注文の機能は準備中です。</p>
+          <p>価格はすべて税込みです。いまはテスト用の決済で動いていて、実際の支払いと発送はありません。</p>
         </footer>
       </body>
     </html>
