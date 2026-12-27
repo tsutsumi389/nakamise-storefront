@@ -255,6 +255,19 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .thumbs .image { border-radius: var(--round-s); }
 
+/* 請求書 */
+.invoice { display: grid; gap: var(--gap-l); max-width: 820px; }
+.invoice section { margin: 0; padding-top: var(--gap-l); border-top: 1px solid var(--line); }
+.invoice p { margin: 8px 0 0; }
+.invoice table { width: 100%; border-collapse: collapse; }
+.invoice th, .invoice td { padding: 10px 0 10px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.invoice th { color: var(--mute); font-size: var(--text-s); font-weight: 400; }
+.invoice th:first-child, .invoice td:first-child { padding-left: 0; text-align: left; white-space: normal; }
+@media print {
+  .bar, .footer, .crumbs, .no-print { display: none; }
+  .invoice { max-width: none; padding: 0; border: 0; }
+}
+
 /* 店舗 */
 .cover { display: grid; grid-template-columns: 1fr minmax(0, 460px); align-items: center; gap: var(--gap-l) var(--gap-xl); padding: clamp(28px, 5vw, 64px); margin-bottom: clamp(32px, 4vw, 56px); border-radius: var(--round-l); background: var(--soft); }
 .cover h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); }

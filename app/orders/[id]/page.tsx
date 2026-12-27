@@ -98,6 +98,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                 </ul>
                 {s.cancelable && <CancelForm sellerOrder={s.id} shopName={s.shopName} refund={yen(s.totalYen)} />}
                 {s.status === SellerOrderStatus.PREPARING && <p className="sub after">発送の準備が始まったため、取り消せません。届いた後に、返品を申し込めます。</p>}
+                {d && <p className="after"><Link href={`/orders/${order.id}/invoices/${s.id}`}>請求書を見る</Link></p>}
                 {s.returnable && <ReturnForm sellerOrder={s.id} items={returnItems(s)} firstKey={randomUUID()} />}
               </section>
             );

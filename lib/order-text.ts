@@ -68,3 +68,6 @@ export function returnItems(s: SellerOrder): ReturnItem[] {
 
 const date = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Tokyo" });
 export const dateLabel = (seconds: bigint | undefined) => (seconds === undefined ? "" : date.format(Number(seconds) * 1000));
+
+const day = new Intl.DateTimeFormat("ja-JP", { dateStyle: "long", timeZone: "Asia/Tokyo" });
+export const dayLabel = (seconds: bigint | undefined) => (seconds === undefined ? "" : day.format(Number(seconds) * 1000));
