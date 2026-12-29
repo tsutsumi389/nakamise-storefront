@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountLinks } from "@/components/account-links";
 import { CartLink, CartLinkView } from "@/components/cart-link";
-import { Lantern, SearchIcon } from "@/components/icons";
+import { Lantern } from "@/components/icons";
+import { SearchBox, SearchBoxView } from "@/components/search-box";
 import "@fontsource/line-seed-jp/400.css";
 import "@fontsource/line-seed-jp/700.css";
 import "./globals.css";
@@ -21,11 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#main">本文へ移動</a>
         <header className="bar">
           <Link href="/" className="logo"><Lantern />仲見世</Link>
-          <Form action="/" role="search" className="search">
-            <label htmlFor="q" className="hidden">商品名で探す</label>
-            <input id="q" name="q" type="search" maxLength={100} placeholder="商品名で探す" />
-            <button type="submit" aria-label="探す"><SearchIcon /></button>
-          </Form>
+          <Suspense fallback={<SearchBoxView q="" />}><SearchBox /></Suspense>
           <nav className="mine" aria-label="買い物">
             <Suspense><AccountLinks /></Suspense>
             <Suspense fallback={<CartLinkView count={0n} />}><CartLink /></Suspense>
