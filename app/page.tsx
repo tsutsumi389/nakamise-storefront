@@ -48,6 +48,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {active.length > 0 && <Link href={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} className="button">条件をすべて外す</Link>}
             <Link href="/" className={active.length > 0 ? "button quiet" : "button"}>すべての商品を見る</Link>
           </div>
+          {categories.length > 0 && (
+            <nav className="choices" aria-label="カテゴリから探す">
+              {categories.map((c) => <Link key={c.id} href={listHref({ category: c.id })} className="button quiet">{c.name}</Link>)}
+            </nav>
+          )}
         </div>
       )}
       {(s.page || result?.nextPageToken) && (

@@ -19,6 +19,13 @@ export const getCart = cache(async (couponCode = "", points = 0n) => {
   return who ? (await as(who, (c, o) => c.getCart({ couponCode, points }, o))).cart : undefined;
 });
 
+/** カートに入っている、この商品の数。 */
+export async function quantityInCart(skuId: string): Promise<bigint> {
+  const cart = await getCart();
+  return cart?.shops.flatMap((s) => s.lines).find((l) => l.skuId === skuId)?.quantity ?? 0n;
+}
+
+/** 数を置き換える。0 にすると、カートから外れる。 */
 export async function setCartItem(skuId: string, quantity: bigint) {
   const who = (await member()) ?? (await guest(await ensureGuest()));
   return (await as(who, (c, o) => c.setCartItem({ skuId, quantity }, o))).cart;

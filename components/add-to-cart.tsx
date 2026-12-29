@@ -42,7 +42,7 @@ export function AddToCart({ skus }: { skus: SkuChoice[] }) {
       ) : <p className="notice">いまは売り切れています。店舗が入荷すると、また買えるようになります。</p>}
       <div aria-live="polite">
         {state.error && <p className="notice">{state.error}</p>}
-        {state.added && !pending && <p className="done added" key={state.added}><span>✓ カートに入れました</span><Link href="/cart" className="button">カートを見る</Link></p>}
+        {state.added && !pending && <p className="done added" key={state.added}><span>✓ カートに入れました{state.total && `（合わせて${state.total}点）`}</span><Link href="/cart" className="button">カートを見る</Link></p>}
       </div>
     </form>
   );

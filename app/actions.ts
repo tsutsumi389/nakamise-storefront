@@ -5,7 +5,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAddress, deleteAddress, listAddresses, setDefaultAddress, updateAddress } from "@/lib/addresses";
+import { getAvailability } from "@/lib/api";
 import { messageOf } from "@/lib/caller";
+import { addedQuantity } from "@/lib/cart";
 import { type Address, type AddressErrors, addressOf, checkAddress, readAddress, readLines } from "@/lib/checkout";
 import { failureLabel } from "@/lib/order-text";
 import * as orders from "@/lib/orders";
@@ -21,16 +23,27 @@ function quantityOf(form: FormData): bigint {
   return /^\d{1,2}$/.test(n) ? BigInt(n) : 1n;
 }
 
-export type AddState = { added?: string; error?: string };
+export type AddState = {
+  added?: string;
+  /** 前から入っていた商品に足したときの、合わせた数。 */
+  total?: number;
+  error?: string;
+};
 
 export async function addToCart(_: AddState, form: FormData): Promise<AddState> {
+  const sku = text(form, "sku");
+  let total: number | undefined;
   try {
-    await orders.setCartItem(text(form, "sku"), quantityOf(form));
+    const [inCart, stock] = await Promise.all([orders.quantityInCart(sku), getAvailability([sku])]);
+    const next = addedQuantity(inCart, quantityOf(form) || 1n, stock.get(sku));
+    if ("error" in next) return next;
+    await orders.setCartItem(sku, next.quantity);
+    if (inCart > 0n) total = Number(next.quantity);
   } catch (e) {
     return { error: messageOf(e) };
   }
   revalidatePath("/", "layout"); // 上の帯の点数を直す
-  return { added: randomUUID() };
+  return { added: randomUUID(), total };
 }
 
 export type CartState = { error?: string };
