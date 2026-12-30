@@ -1,5 +1,6 @@
 "use server";
 
+import { Code, ConnectError } from "@connectrpc/connect";
 import { OrderFailureReason, OrderStatus } from "@nakamise/contracts/order/v1/order_service";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -268,11 +269,15 @@ export async function changeFavoriteNotice(_: CartState, form: FormData): Promis
 }
 
 /** ログイン画面の側も終わらせてから、最初の画面に戻る。 */
-export async function logout() {
+export async function logout(form: FormData) {
   const sessionToken = await readCookie("session");
   let next = "/";
   if (sessionToken) {
-    next = (await identity().logout({ sessionToken })).logoutUrl;
+    // everywhere なら、ほかの端末のログインも終わらせる。先に切れていたら、もう一度ログインしてもらう。
+    next = await identity().logout({ sessionToken, everywhere: form.has("everywhere") }).then((r) => r.logoutUrl, (e: unknown) => {
+      if (ConnectError.from(e).code === Code.Unauthenticated) return "/login";
+      throw e;
+    });
     memberTokens.forget(sessionToken);
   }
   await setCookie("session", "");

@@ -17,6 +17,11 @@ export async function GET(req: NextRequest) {
     if (ConnectError.from(e).code !== Code.Unauthenticated) console.error(e);
     return undefined;
   });
+  if (done?.secondFactor) {
+    // すべての端末からログアウトしたか、パスワードを変えた後は、もう一度パスワードから確かめる。
+    await setCookie("login", `${done.secondFactor.loginToken}.${localPath(next)}`);
+    redirect(done.secondFactor.authorizationUrl);
+  }
   if (!done?.accessToken) redirect("/login/failed");
   await setCookie("session", done.sessionToken);
   const guest = await readGuest();

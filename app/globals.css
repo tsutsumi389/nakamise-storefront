@@ -117,7 +117,7 @@ section { margin-top: var(--section); }
 .menu summary::-webkit-details-marker { display: none; }
 .menu summary:hover, .menu[open] summary { background: var(--soft); }
 .menu summary[data-unread]::after { content: ""; position: absolute; top: 2px; right: 14px; width: 10px; height: 10px; border: 2px solid var(--ground); border-radius: 50%; background: var(--brand); box-sizing: content-box; }
-.menu > div { position: absolute; z-index: 3; top: 60px; right: 0; width: 220px; padding: 12px; border-radius: var(--round-m); background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); }
+.menu > div { position: absolute; z-index: 3; top: 60px; right: 0; width: 240px; padding: 12px; border-radius: var(--round-m); background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); }
 .menu > div > .sub { padding: 4px 12px 8px; }
 .menu a, .menu button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--round-s); background: none; color: inherit; font: inherit; font-size: var(--text-s); font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
 .menu a:hover, .menu button:hover { background: var(--soft); text-decoration: none; }
