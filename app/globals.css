@@ -173,7 +173,7 @@ section { margin-top: var(--section); }
 
 /* 商品の一覧 */
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(150px, 22%), 1fr)); gap: clamp(28px, 3.5vw, 44px) clamp(12px, 1.8vw, 24px); }
-.grid a { display: grid; text-decoration: none; }
+.grid a, .grid .gone { display: grid; text-decoration: none; }
 .frame { display: block; overflow: hidden; border-radius: var(--round-m); background: var(--soft); }
 .frame .image { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .grid a:hover .image { transform: scale(1.05); }
@@ -210,6 +210,12 @@ section { margin-top: var(--section); }
 .detail { display: grid; gap: 28px; }
 .detail h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); line-height: 1.35; }
 .detail h2 { margin-bottom: 12px; font-size: 1.0625rem; }
+.grid .gone { color: var(--mute); }
+.grid .gone .image { opacity: 0.5; }
+.favorite { width: 100%; }
+.favorite[data-on] svg { fill: currentColor; }
+.notify { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--gap-m); margin-bottom: var(--gap-l); padding: 8px 20px; border-radius: var(--round-m); background: var(--soft); font-size: var(--text-s); }
+.notify p { margin: 0; }
 .badge { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 14px; padding: 4px 16px; border-radius: var(--round-full); background: var(--soft); font-size: var(--text-s); font-weight: 700; text-decoration: none; }
 .badge:hover { background: var(--line); }
 .big { margin: 12px 0 0; font-size: 1.75rem; line-height: 1.4; }
