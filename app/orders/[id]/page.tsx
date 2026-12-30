@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddressText } from "@/components/address-text";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
@@ -15,6 +16,7 @@ import { ReturnForm } from "@/components/return-form";
 import { Totals } from "@/components/totals";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
+import { RecommendedShelf } from "@/components/suggestions";
 import { Steps } from "@/components/steps";
 import { dateOnlyLabel, points, yen } from "@/lib/format";
 import { chargedYen, dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
@@ -143,6 +145,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
           )}
         </aside>
       </div>
+      {fresh && <Suspense><RecommendedShelf title="次の買い物に" products={order.sellerOrders.flatMap((s) => s.lines.map((l) => l.productId))} /></Suspense>}
     </>
   );
 }

@@ -268,6 +268,12 @@ export async function changeFavoriteNotice(_: CartState, form: FormData): Promis
   return {};
 }
 
+/** 最近見た商品の記録を消す。 */
+export async function clearViewed() {
+  await setCookie("viewed", "");
+  revalidatePath("/", "layout");
+}
+
 /** ログイン画面の側も終わらせてから、最初の画面に戻る。 */
 export async function logout(form: FormData) {
   const sessionToken = await readCookie("session");
@@ -281,5 +287,6 @@ export async function logout(form: FormData) {
     memberTokens.forget(sessionToken);
   }
   await setCookie("session", "");
+  await setCookie("viewed", ""); // 同じ端末を使う次の人に、見た商品を見せない
   redirect(next);
 }

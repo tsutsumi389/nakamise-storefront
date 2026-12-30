@@ -1,9 +1,11 @@
 import { CartIssue } from "@nakamise/contracts/order/v1/order_service";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { CartItemForm } from "@/components/cart-item-form";
 import { TruckIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
+import { ForYouShelf, RecommendedShelf, ViewedShelf } from "@/components/suggestions";
 import { Steps } from "@/components/steps";
 import { Totals } from "@/components/totals";
 import { listAddresses } from "@/lib/addresses";
@@ -22,11 +24,12 @@ export default async function CartPage() {
   const cart = await getCart("", 0n, saved[0]?.content?.prefecture);
   if (!cart || cart.shops.length === 0) {
     return (
-      <div className="empty">
+      <><div className="empty">
         <h1>カートは空です</h1>
         <p>気になる商品を選んで、カートに入れてください。複数の店舗の商品を、まとめて注文できます。</p>
         <Link href="/" className="button">商品を探す</Link>
       </div>
+      <Suspense><ViewedShelf /><ForYouShelf /></Suspense></>
     );
   }
   // 送料の決まりを読めなくても、カートは見せる。
@@ -82,6 +85,7 @@ export default async function CartPage() {
           )}
         </aside>
       </div>
+      <Suspense><RecommendedShelf title="こちらもいかがですか" products={cart.shops.flatMap((s) => s.lines.map((l) => l.productId))} /></Suspense>
     </>
   );
 }
