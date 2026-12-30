@@ -10,7 +10,7 @@ import { Reviews } from "@/components/reviews";
 import { Stars } from "@/components/stars";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { isFavorite } from "@/lib/favorites";
-import { listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
+import { dateOnlyLabel, listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
 import { getMember } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
@@ -63,7 +63,10 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           />
           <FavoriteButton product={id} on={favorite} member={member !== undefined} />
           {shop?.shippingRule && (
-            <p className="delivery"><TruckIcon />{shippingLabel(shop.shippingRule.flatFeeYen, shop.shippingRule.freeThresholdYen)}</p>
+            <p className="delivery">
+              <TruckIcon />
+              <span>{shippingLabel(shop.shippingRule)}{shop.shipBy && <><br />いま注文すると、<b>{dateOnlyLabel(shop.shipBy)}までに発送</b></>}</span>
+            </p>
           )}
           <div>
             <h2>商品の説明</h2>

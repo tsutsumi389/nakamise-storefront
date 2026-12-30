@@ -6,15 +6,19 @@ import { TruckIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
 import { Steps } from "@/components/steps";
 import { Totals } from "@/components/totals";
+import { listAddresses } from "@/lib/addresses";
 import { getShop } from "@/lib/api";
-import { points, untilFreeShipping, yen } from "@/lib/format";
+import { dateOnlyLabel, points, untilFreeShipping, yen } from "@/lib/format";
 import { issueLabel } from "@/lib/order-text";
 import { getCart } from "@/lib/orders";
+import { getMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "カート" };
 
 export default async function CartPage() {
-  const cart = await getCart();
+  // 送料を合わせるため、会員は、いつもの届け先へ送るときの額で見せる。
+  const saved = await getMember().then((m) => (m ? listAddresses() : [])).catch((e: unknown) => { console.error(e); return []; });
+  const cart = await getCart("", 0n, saved[0]?.content?.prefecture);
   if (!cart || cart.shops.length === 0) {
     return (
       <div className="empty">
@@ -53,6 +57,7 @@ export default async function CartPage() {
                   );
                 })}
               </ul>
+              {shop.shipBy && <p className="sub ship-by">いま注文すると、{dateOnlyLabel(shop.shipBy)}までに発送します。</p>}
               {rest !== undefined && <p className="until"><TruckIcon /><span>あと<strong>{yen(rest)}</strong>で、この店舗の送料が無料になります。<Link href={`/shops/${shop.shopId}`}>店舗の商品を見る</Link></span></p>}
             </section>;
           })}

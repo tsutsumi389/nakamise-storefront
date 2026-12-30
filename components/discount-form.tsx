@@ -25,7 +25,9 @@ export function DiscountForm({ coupons, code, applied, issue, points, balance, m
   const couponInput = useRef<HTMLInputElement>(null);
   const pointsInput = useRef<HTMLInputElement>(null);
   const apply = (coupon: string, n: string) => {
-    const q = new URLSearchParams();
+    const q = new URLSearchParams(window.location.search); // 届け先は残す
+    q.delete("coupon");
+    q.delete("points");
     if (coupon.trim()) q.set("coupon", coupon.trim());
     const digits = n.normalize("NFKC").replace(/\D/g, "").replace(/^0+/, "").slice(0, 9);
     if (digits) q.set("points", digits);

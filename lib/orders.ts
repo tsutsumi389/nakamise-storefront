@@ -12,11 +12,11 @@ const as = callerOf(OrderService);
 // 支払いは決済代行会社の返答を待つため、長めに待つ。
 const paymentTimeout = 45_000;
 
-/** カートがなければ undefined。クーポンとポイントは、会員だけが使える。 */
-export const getCart = cache(async (couponCode = "", points = 0n) => {
+/** カートがなければ undefined。クーポンとポイントは、会員だけが使える。届け先の都道府県が決まっていなければ、prefecture は空。 */
+export const getCart = cache(async (couponCode = "", points = 0n, prefecture = "") => {
   const id = await readGuest();
   const who = (await member()) ?? (id && (await guest(id)));
-  return who ? (await as(who, (c, o) => c.getCart({ couponCode, points }, o))).cart : undefined;
+  return who ? (await as(who, (c, o) => c.getCart({ couponCode, points, prefecture }, o))).cart : undefined;
 });
 
 /** カートに入っている、この商品の数。 */
