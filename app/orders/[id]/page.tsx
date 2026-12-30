@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AddressText } from "@/components/address-text";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
+import { Customizations } from "@/components/customizations";
 import { TruckIcon } from "@/components/icons";
 import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
@@ -109,6 +110,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <div>
                         <Link href={`/products/${l.productId}`}>{l.productName}</Link>
                         <p className="sub">{l.skuName && `${l.skuName}　`}{String(l.quantity)}点</p>
+                        <Customizations line={l} />
                       </div>
                       <p className="price">{yen(l.amountYen)}</p>
                       {reviews && delivered.includes(s.id) && s.lines.findIndex((o) => o.productId === l.productId) === i && (

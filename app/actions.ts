@@ -11,6 +11,7 @@ import { addedQuantity } from "@/lib/cart";
 import { type Address, type AddressErrors, addressOf, checkAddress, readAddress, readLines } from "@/lib/checkout";
 import { setFavorite, setFavoriteNotice } from "@/lib/favorites";
 import { failureLabel } from "@/lib/order-text";
+import { type Answer, changePart, parseAnswers, readAnswers, totalOf } from "@/lib/options";
 import * as orders from "@/lib/orders";
 import { env } from "@/lib/env";
 import { identity, memberTokens } from "@/lib/identity";
@@ -29,19 +30,24 @@ export type AddState = {
   /** 前から入っていた商品に足したときの、合わせた数。 */
   total?: number;
   error?: string;
+  /** 入れられなかったときに、入力したままにする答え。 */
+  answers?: Answer[];
 };
 
 export async function addToCart(_: AddState, form: FormData): Promise<AddState> {
   const sku = text(form, "sku");
+  const answers = readAnswers(form);
+  const more = quantityOf(form) || 1n;
   let total: number | undefined;
   try {
-    const [inCart, stock] = await Promise.all([orders.quantityInCart(sku), getAvailability([sku])]);
-    const next = addedQuantity(inCart, quantityOf(form) || 1n, stock.get(sku));
-    if ("error" in next) return next;
-    await orders.setCartItem(sku, next.quantity);
+    const [parts, stock] = await Promise.all([orders.partsInCart(sku), getAvailability([sku])]);
+    const inCart = totalOf(parts);
+    const next = addedQuantity(inCart, more, stock.get(sku));
+    if ("error" in next) return { ...next, answers };
+    await orders.setCartItem(sku, changePart(parts, answers, (now) => now + more));
     if (inCart > 0n) total = Number(next.quantity);
   } catch (e) {
-    return { error: messageOf(e) };
+    return { error: messageOf(e), answers };
   }
   revalidatePath("/", "layout"); // 上の帯の点数を直す
   return { added: randomUUID(), total };
@@ -51,7 +57,10 @@ export type CartState = { error?: string };
 
 export async function changeQuantity(_: CartState, form: FormData): Promise<CartState> {
   try {
-    await orders.setCartItem(text(form, "sku"), quantityOf(form));
+    const [sku, quantity] = [text(form, "sku"), quantityOf(form)];
+    // 選んだことの分だけを変えるときは、残りの分をそのままにする。
+    const answers = form.has("answers") ? parseAnswers(text(form, "answers")) : undefined;
+    await orders.setCartItem(sku, answers ? changePart(await orders.partsInCart(sku), answers, () => quantity) : [{ quantity, answers: [] }]);
   } catch (e) {
     return { error: messageOf(e) };
   }

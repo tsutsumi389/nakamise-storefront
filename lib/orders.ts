@@ -1,10 +1,11 @@
 import "server-only";
 import type { MessageInitShape } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { OrderService, type PlaceOrderRequestSchema, type RequestReturnRequestSchema } from "@nakamise/contracts/order/v1/order_service";
+import { CartIssue, OrderService, type PlaceOrderRequestSchema, type RequestReturnRequestSchema } from "@nakamise/contracts/order/v1/order_service";
 import { cache } from "react";
 import { callerOf, guest, member, mustMember } from "./caller";
 import { linesToMerge } from "./login";
+import { type Part, partsOf, totalOf } from "./options";
 import { ensureGuest, readGuest } from "./session";
 
 const as = callerOf(OrderService);
@@ -19,16 +20,16 @@ export const getCart = cache(async (couponCode = "", points = 0n, prefecture = "
   return who ? (await as(who, (c, o) => c.getCart({ couponCode, points, prefecture }, o))).cart : undefined;
 });
 
-/** カートに入っている、この商品の数。 */
-export async function quantityInCart(skuId: string): Promise<bigint> {
-  const cart = await getCart();
-  return cart?.shops.flatMap((s) => s.lines).find((l) => l.skuId === skuId)?.quantity ?? 0n;
+/** カートに入っているこの商品を、選んだことごとに返す。選択肢が変わって注文できないものは、入れ直せるように除く。 */
+export async function partsInCart(skuId: string): Promise<Part[]> {
+  const line = (await getCart())?.shops.flatMap((s) => s.lines).find((l) => l.skuId === skuId);
+  return line && line.issue !== CartIssue.OPTIONS_CHANGED ? partsOf(line) : [];
 }
 
-/** 数を置き換える。0 にすると、カートから外れる。 */
-export async function setCartItem(skuId: string, quantity: bigint) {
+/** 中身を置き換える。空にすると、カートから外れる。 */
+export async function setCartItem(skuId: string, parts: Part[]) {
   const who = (await member()) ?? (await guest(await ensureGuest()));
-  return (await as(who, (c, o) => c.setCartItem({ skuId, quantity }, o))).cart;
+  return (await as(who, (c, o) => c.setCartItem({ skuId, quantity: totalOf(parts), customizations: parts }, o))).cart;
 }
 
 /** ログイン前のカートの中身を、ログインした会員のカートに移す。 */
@@ -36,10 +37,10 @@ export async function moveCart(guestId: string, memberToken: string) {
   const from = await guest(guestId);
   const to = { token: memberToken, forget: () => {} };
   const [old, current] = await Promise.all([from, to].map((who) => as(who, (c, o) => c.getCart({}, o))));
-  const lines = (cart: typeof old) => cart?.cart?.shops.flatMap((s) => s.lines) ?? [];
+  const lines = (cart: typeof old) => cart?.cart?.shops.flatMap((s) => s.lines).map((l) => ({ skuId: l.skuId, parts: partsOf(l) })) ?? [];
   for (const l of linesToMerge(lines(old), lines(current))) {
     try {
-      await as(to, (c, o) => c.setCartItem(l, o));
+      await as(to, (c, o) => c.setCartItem({ skuId: l.skuId, quantity: totalOf(l.parts), customizations: l.parts }, o));
     } catch (e) {
       // 販売が終わった商品や、カートに入りきらない商品は移さない。
       if (![Code.NotFound, Code.InvalidArgument, Code.FailedPrecondition].includes(ConnectError.from(e).code)) throw e;

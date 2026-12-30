@@ -11,6 +11,7 @@ import { Stars } from "@/components/stars";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { isFavorite } from "@/lib/favorites";
 import { dateOnlyLabel, listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
+import { optionFields } from "@/lib/options";
 import { getMember } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
@@ -60,6 +61,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             skus={skus.map((s) => ({
               id: s.id, name: s.name || (skus.length > 1 ? content.name : ""), price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
             }))}
+            options={optionFields(content.options)}
           />
           <FavoriteButton product={id} on={favorite} member={member !== undefined} />
           {shop?.shippingRule && (

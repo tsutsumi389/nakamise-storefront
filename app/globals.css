@@ -236,6 +236,11 @@ section { margin-top: var(--section); }
 .skus label:has([data-level="none"]) { background: var(--soft); border-color: transparent; color: var(--mute); cursor: default; }
 
 .only { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--gap-m); margin: 0; }
+.options { display: grid; gap: var(--gap-m); }
+.options .sub { margin: 0; }
+.block { display: block; }
+.answers { margin: 0; font-size: var(--text-s); overflow-wrap: anywhere; white-space: pre-line; }
+.part + .part { margin-top: 12px; }
 .buy { display: flex; gap: 12px; }
 .buy .button { flex: 1; }
 .quantity { display: inline-flex; align-items: center; gap: 10px; font-size: var(--text-s); white-space: nowrap; }

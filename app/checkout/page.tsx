@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
+import { Customizations } from "@/components/customizations";
 import { type CouponChoice, DiscountForm } from "@/components/discount-form";
 import { LoginGate } from "@/components/login-gate";
 import { Steps } from "@/components/steps";
@@ -11,6 +12,7 @@ import { listAddresses } from "@/lib/addresses";
 import { listCoupons } from "@/lib/api";
 import { conditionLabel, couponIssueLabel, discountLabel } from "@/lib/coupon-text";
 import { dateOnlyLabel, points as pointsLabel, yen } from "@/lib/format";
+import { writeLines } from "@/lib/checkout";
 import { getCart } from "@/lib/orders";
 import { getMember } from "@/lib/session";
 
@@ -32,7 +34,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   if (!cart?.orderable) redirect("/cart");
   const coupons = await listCoupons(cart.shops.map((s) => s.shopId));
   const addresses = saved.flatMap(({ id, content: a }) => a ? [{ id, prefecture: a.prefecture, name: `${a.recipientName} 様`, text: `〒${a.postalCode.slice(0, 3)}-${a.postalCode.slice(3)} ${a.prefecture}${a.addressLine1} ${a.addressLine2}` }] : []);
-  const lines = cart.shops.flatMap((s) => s.lines).map((l) => ({ skuId: l.skuId, quantity: String(l.quantity) }));
+  const lines = writeLines(cart.shops.flatMap((s) => s.lines));
   const choices: CouponChoice[] = coupons.flatMap(({ shopId, content: c }) => c ? [{
     code: c.code, name: c.name, discount: discountLabel(c), condition: conditionLabel(c, cart.shops.find((s) => s.shopId === shopId)?.shopName),
   }] : []);
@@ -43,7 +45,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
       <Steps now={1} />
       <div className="head"><h1>注文手続き</h1><Link href="/cart" className="link">カートに戻って直す</Link></div>
       <CheckoutForm
-        firstKey={randomUUID()} lines={JSON.stringify(lines)} total={String(cart.totalYen)} totalLabel={yen(cart.totalYen)} addresses={addresses} to={to} dated={cart.shops.every((s) => s.shipBy)}
+        firstKey={randomUUID()} lines={lines} total={String(cart.totalYen)} totalLabel={yen(cart.totalYen)} addresses={addresses} to={to} dated={cart.shops.every((s) => s.shipBy)}
         coupon={applied} points={String(cart.points)}
         discount={
           <DiscountForm
@@ -61,9 +63,9 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
             <ul className="brief">
               {s.lines.map((l) => (
                 <li key={l.skuId}>
-                  <span>{l.productName}{l.skuName && `（${l.skuName}）`}</span>
+                  <span>{l.productName}{l.skuName && `（${l.skuName}）`}<Customizations line={l} /></span>
                   <span>{String(l.quantity)}点</span>
-                  <span>{yen(l.unitPriceYen * l.quantity)}</span>
+                  <span>{yen(l.unitPriceYen * l.quantity + l.optionsYen)}</span>
                 </li>
               ))}
             </ul>

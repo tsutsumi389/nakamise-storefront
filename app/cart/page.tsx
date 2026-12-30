@@ -9,6 +9,7 @@ import { Totals } from "@/components/totals";
 import { listAddresses } from "@/lib/addresses";
 import { getShop } from "@/lib/api";
 import { dateOnlyLabel, points, untilFreeShipping, yen } from "@/lib/format";
+import { answersLabel, partsOf } from "@/lib/options";
 import { issueLabel } from "@/lib/order-text";
 import { getCart } from "@/lib/orders";
 import { getMember } from "@/lib/session";
@@ -50,9 +51,15 @@ export default async function CartPage() {
                         <Link href={`/products/${l.productId}`}>{l.productName}</Link>
                         {l.skuName && <p className="sub">{l.skuName}</p>}
                         {issue && <p className="error">{issue}</p>}
-                        <CartItemForm sku={l.skuId} name={l.productName} quantity={Number(l.quantity)} />
+                        {l.issue === CartIssue.OPTIONS_CHANGED ? <CartItemForm sku={l.skuId} name={l.productName} quantity={0} fixed />
+                          : l.customizations.length === 0 ? <CartItemForm sku={l.skuId} name={l.productName} quantity={Number(l.quantity)} />
+                          : partsOf(l).map((p) => {
+                            const [key, label] = [JSON.stringify(p.answers), answersLabel(p.answers)];
+                            return <div key={key} className="part"><p className="answers">{label}</p><CartItemForm sku={l.skuId} name={`${l.productName}（${label}）`} quantity={Number(p.quantity)} answers={key} /></div>;
+                          })}
+                        {l.optionsYen > 0n && <p className="sub">追加の料金 {yen(l.optionsYen)}を含みます</p>}
                       </div>
-                      <p className="price">{l.issue === CartIssue.UNSPECIFIED ? yen(l.unitPriceYen * l.quantity) : ""}</p>
+                      <p className="price">{l.issue === CartIssue.UNSPECIFIED ? yen(l.unitPriceYen * l.quantity + l.optionsYen) : ""}</p>
                     </li>
                   );
                 })}
