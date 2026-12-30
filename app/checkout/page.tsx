@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/checkout-form";
+import { Customizations } from "@/components/customizations";
 import { type CouponChoice, DiscountForm } from "@/components/discount-form";
 import { LoginGate } from "@/components/login-gate";
 import { Steps } from "@/components/steps";
@@ -10,7 +11,8 @@ import { Totals } from "@/components/totals";
 import { listAddresses } from "@/lib/addresses";
 import { listCoupons } from "@/lib/api";
 import { conditionLabel, couponIssueLabel, discountLabel } from "@/lib/coupon-text";
-import { points as pointsLabel, yen } from "@/lib/format";
+import { dateOnlyLabel, points as pointsLabel, yen } from "@/lib/format";
+import { writeLines } from "@/lib/checkout";
 import { getCart } from "@/lib/orders";
 import { getMember } from "@/lib/session";
 
@@ -20,16 +22,19 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
   const params = await searchParams;
   const code = (typeof params.coupon === "string" ? params.coupon : "").trim().slice(0, 50);
   const want = typeof params.points === "string" && /^\d{1,9}$/.test(params.points) ? BigInt(params.points) : 0n;
-  const cart = await getCart(code, want);
-  if (!cart?.orderable) redirect("/cart");
-  if (!(await getMember())) return <LoginGate title="ログインして注文に進む" next="/checkout" />;
+  if (!(await getMember())) {
+    if (!(await getCart())?.orderable) redirect("/cart");
+    return <LoginGate title="ログインして注文に進む" next="/checkout" />;
+  }
   // 住所帳を読めなくても、届け先を入力すれば注文できる。
-  const [saved, coupons] = await Promise.all([
-    listAddresses().catch((e: unknown) => { console.error(e); return []; }),
-    listCoupons(cart.shops.map((s) => s.shopId)),
-  ]);
-  const addresses = saved.flatMap(({ id, content: a }) => a ? [{ id, name: `${a.recipientName} 様`, text: `〒${a.postalCode.slice(0, 3)}-${a.postalCode.slice(3)} ${a.prefecture}${a.addressLine1} ${a.addressLine2}` }] : []);
-  const lines = cart.shops.flatMap((s) => s.lines).map((l) => ({ skuId: l.skuId, quantity: String(l.quantity) }));
+  const saved = await listAddresses().catch((e: unknown) => { console.error(e); return []; });
+  // 送料は届け先で決まる。選び直すと、画面が to を変える。まだ決まっていなければ空。
+  const to = typeof params.to === "string" ? params.to : saved[0]?.content?.prefecture ?? "";
+  const cart = await getCart(code, want, to.slice(0, 10));
+  if (!cart?.orderable) redirect("/cart");
+  const coupons = await listCoupons(cart.shops.map((s) => s.shopId));
+  const addresses = saved.flatMap(({ id, content: a }) => a ? [{ id, prefecture: a.prefecture, name: `${a.recipientName} 様`, text: `〒${a.postalCode.slice(0, 3)}-${a.postalCode.slice(3)} ${a.prefecture}${a.addressLine1} ${a.addressLine2}` }] : []);
+  const lines = writeLines(cart.shops.flatMap((s) => s.lines));
   const choices: CouponChoice[] = coupons.flatMap(({ shopId, content: c }) => c ? [{
     code: c.code, name: c.name, discount: discountLabel(c), condition: conditionLabel(c, cart.shops.find((s) => s.shopId === shopId)?.shopName),
   }] : []);
@@ -40,7 +45,7 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
       <Steps now={1} />
       <div className="head"><h1>注文手続き</h1><Link href="/cart" className="link">カートに戻って直す</Link></div>
       <CheckoutForm
-        firstKey={randomUUID()} lines={JSON.stringify(lines)} total={String(cart.totalYen)} totalLabel={yen(cart.totalYen)} addresses={addresses}
+        firstKey={randomUUID()} lines={lines} total={String(cart.totalYen)} totalLabel={yen(cart.totalYen)} addresses={addresses} to={to} dated={cart.shops.every((s) => s.shipBy)}
         coupon={applied} points={String(cart.points)}
         discount={
           <DiscountForm
@@ -54,12 +59,13 @@ export default async function CheckoutPage({ searchParams }: PageProps<"/checkou
         {cart.shops.map((s) => (
           <div key={s.shopId}>
             <h3>{s.shopName}</h3>
+            {s.shipBy && <p className="sub">{dateOnlyLabel(s.shipBy)}までに発送</p>}
             <ul className="brief">
               {s.lines.map((l) => (
                 <li key={l.skuId}>
-                  <span>{l.productName}{l.skuName && `（${l.skuName}）`}</span>
+                  <span>{l.productName}{l.skuName && `（${l.skuName}）`}<Customizations line={l} /></span>
                   <span>{String(l.quantity)}点</span>
-                  <span>{yen(l.unitPriceYen * l.quantity)}</span>
+                  <span>{yen(l.unitPriceYen * l.quantity + l.optionsYen)}</span>
                 </li>
               ))}
             </ul>

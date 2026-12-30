@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { listHref, points, priceRange, ratingLabel, shippingLabel, stockLabel, stockLevel, untilFreeShipping } from "./format.ts";
+import { closedLabel, dateOnlyLabel, listHref, points, priceRange, ratingLabel, regionalFees, shippingLabel, stockLabel, stockLevel, untilFreeShipping } from "./format.ts";
 
 test("価格の幅", () => {
   assert.equal(priceRange([1200n]), "1,200円");
@@ -20,9 +20,21 @@ test("在庫の見せ方", () => {
 });
 
 test("送料", () => {
-  assert.equal(shippingLabel(0n, 0n), "送料無料");
-  assert.equal(shippingLabel(600n, 0n), "送料600円");
-  assert.equal(shippingLabel(600n, 5000n), "送料600円。この店舗で5,000円以上買うと無料");
+  const rule = (flatFeeYen: bigint, freeThresholdYen: bigint, ...fees: bigint[]) => ({ flatFeeYen, freeThresholdYen, regionalFees: fees.map((feeYen) => ({ feeYen })) });
+  assert.equal(shippingLabel(rule(0n, 0n)), "送料無料");
+  assert.equal(shippingLabel(rule(600n, 0n)), "送料600円");
+  assert.equal(shippingLabel(rule(600n, 5000n)), "送料600円。この店舗で5,000円以上買うと無料");
+  assert.equal(shippingLabel(rule(600n, 5000n, 1200n, 1500n)), "送料は届け先により600円から1,500円。この店舗で5,000円以上買うと無料");
+  assert.equal(shippingLabel(rule(0n, 0n, 1500n)), "送料は届け先により無料から1,500円");
+  const fee = (prefecture: string, feeYen: bigint) => ({ prefecture, feeYen });
+  assert.deepEqual(regionalFees([fee("青森県", 1000n), fee("北海道", 1500n), fee("岩手県", 1000n)]), [{ fee: 1500n, prefectures: "北海道" }, { fee: 1000n, prefectures: "青森県、岩手県" }]);
+});
+
+test("発送の期限と休業日", () => {
+  assert.equal(dateOnlyLabel("2027-01-05"), "1月5日（火）");
+  const s = { closedWeekdays: [0, 6], closedPeriods: [{ firstDate: "2026-12-01", lastDate: "2026-12-02" }, { firstDate: "2026-12-30", lastDate: "2027-01-04" }, { firstDate: "2027-02-11", lastDate: "2027-02-11" }] };
+  assert.equal(closedLabel(s, "2026-12-31"), "毎週日・土曜日、12月30日から1月4日、2月11日");
+  assert.equal(closedLabel({ closedWeekdays: [], closedPeriods: s.closedPeriods }, "2027-03-01"), undefined);
 });
 
 test("一覧のURL", () => {

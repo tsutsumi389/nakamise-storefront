@@ -11,7 +11,6 @@ test("戻り先は、同じ画面の中だけにする", () => {
 });
 
 test("ログイン前のカートは、多い方の数で合わせる", () => {
-  const guest = [{ skuId: "a", quantity: 2n }, { skuId: "b", quantity: 1n }, { skuId: "c", quantity: 1n }];
-  const member = [{ skuId: "a", quantity: 1n }, { skuId: "b", quantity: 3n }];
-  assert.deepEqual(linesToMerge(guest, member), [{ skuId: "a", quantity: 2n }, { skuId: "c", quantity: 1n }]);
+  const line = (skuId: string, quantity: bigint) => ({ skuId, parts: [{ quantity, answers: [] }] });
+  assert.deepEqual(linesToMerge([line("a", 2n), line("b", 1n), line("c", 1n)], [line("a", 1n), line("b", 3n)]), [line("a", 2n), line("c", 1n)]);
 });

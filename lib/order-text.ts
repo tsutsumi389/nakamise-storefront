@@ -1,4 +1,5 @@
 import { points } from "./format.ts";
+import { isPersonalized } from "./options.ts";
 import { CanceledBy, CartIssue, type Order, OrderFailureReason, OrderStatus, type Return, ReturnReason, ReturnStatus, type SellerOrder, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
 
 export const failureLabel: Record<number, string> = {
@@ -15,6 +16,7 @@ export function issueLabel(issue: CartIssue, available: bigint): string | undefi
     case CartIssue.UNSPECIFIED: return undefined;
     case CartIssue.OUT_OF_STOCK: return "売り切れました";
     case CartIssue.INSUFFICIENT_STOCK: return `在庫は残り${available}点です`;
+    case CartIssue.OPTIONS_CHANGED: return "店舗が選択肢を変えました。カートから外して、入れ直してください";
     default: return "いまは購入できません";
   }
 }
@@ -74,13 +76,13 @@ export function returnLabel(r: Return, yen: (n: bigint) => string): string {
   }
 }
 
-export type ReturnItem = { skuId: string; name: string; max: number };
+export type ReturnItem = { skuId: string; name: string; max: number; personalized: boolean };
 
 /** まだ返せる商品と、その数。 */
 export function returnItems(s: SellerOrder): ReturnItem[] {
   return s.lines.map((l) => {
     const returned = s.returns.flatMap((r) => r.lines).filter((r) => r.skuId === l.skuId).reduce((n, r) => n + r.acceptedQuantity, 0n);
-    return { skuId: l.skuId, name: `${l.productName}${l.skuName && `（${l.skuName}）`}`, max: Number(l.quantity - returned) };
+    return { skuId: l.skuId, name: `${l.productName}${l.skuName && `（${l.skuName}）`}`, max: Number(l.quantity - returned), personalized: isPersonalized(l) };
   }).filter((i) => i.max > 0);
 }
 

@@ -1,3 +1,6 @@
+import type { CartLine } from "@nakamise/contracts/order/v1/order_service";
+import { type Answer, type Part, partsOf, totalOf } from "./options.ts";
+
 /** 都道府県。order が受け付ける名前と同じにする。 */
 export const prefectures = (
   "北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 " +
@@ -44,13 +47,20 @@ export function checkAddress(a: Address): AddressErrors {
   return e;
 }
 
-export type OrderLineInput = { skuId: string; quantity: string };
+/** 確認した中身を、画面に埋め込む形にする。 */
+export const writeLines = (lines: Pick<CartLine, "skuId" | "quantity" | "customizations">[]) =>
+  JSON.stringify(lines.map((l) => ({ skuId: l.skuId, parts: partsOf(l) })), (_, v: unknown) => (typeof v === "bigint" ? String(v) : v));
+
+type OrderLineInput = { skuId: string; parts: { quantity: string; answers: Answer[] }[] };
 
 /** 画面に埋め込んだ「お客さまが確認した中身」を読む。形が違えば空にし、order に断らせる。 */
-export function readLines(json: FormDataEntryValue | null): { skuId: string; quantity: bigint }[] {
+export function readLines(json: FormDataEntryValue | null): { skuId: string; quantity: bigint; customizations: Part[] }[] {
   try {
     const rows = JSON.parse(String(json)) as OrderLineInput[];
-    return rows.map((r) => ({ skuId: String(r.skuId), quantity: BigInt(r.quantity) }));
+    return rows.map((r) => {
+      const customizations = r.parts.map((p) => ({ quantity: BigInt(p.quantity), answers: p.answers }));
+      return { skuId: String(r.skuId), quantity: totalOf(customizations), customizations };
+    });
   } catch {
     return [];
   }

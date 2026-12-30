@@ -14,6 +14,7 @@ export function ReturnForm({ sellerOrder, items, firstKey }: { sellerOrder: stri
       <form action={action} className="stack">
         <input type="hidden" name="sellerOrder" value={sellerOrder} />
         <p>店舗が認めた後に、商品を送り返してください。検品が済むと、受け入れた商品の代金を返金します。使ったクーポンとポイントの分は、返す割合に合わせて計算します。送料は、店舗の責任で、この店舗の商品をすべて返すときだけ返金します。</p>
+        {items.some((i) => i.personalized) && <p>名入れなど、文字を入れた商品は、自分の都合では返品できません。壊れていたときや、違う商品が届いたときは申し込めます。</p>}
         {items.map((i) => (
           <div className="field" key={i.skuId}>
             <label htmlFor={`return-${i.skuId}`}>{i.name}</label>

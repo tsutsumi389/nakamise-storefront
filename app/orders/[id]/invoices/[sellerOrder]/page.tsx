@@ -57,14 +57,14 @@ export default async function InvoicePage({ params }: PageProps<"/orders/[id]/in
             {invoice.lines.map((l) => (
               <tr key={l.skuId}>
                 <td>{l.productName}{l.skuName && `（${l.skuName}）`}{l.taxCategory === TaxCategory.REDUCED && " ※"}</td>
-                <td>{yen(l.unitPriceYen)}</td><td>{String(l.quantity)}</td><td>{yen(l.amountYen)}</td>
+                <td>{yen(l.unitPriceYen)}{l.optionsYen > 0n && <><br /><span className="sub">追加の料金 {yen(l.optionsYen)}</span></>}</td><td>{String(l.quantity)}</td><td>{yen(l.amountYen)}</td>
               </tr>
             ))}
             <tr><td colSpan={3}>送料</td><td>{yen(invoice.shippingFeeYen)}</td></tr>
             {invoice.discountYen > 0n && <tr><td colSpan={3}>店舗のクーポンによる値引き</td><td>-{yen(invoice.discountYen)}</td></tr>}
           </tbody>
         </table>
-        {reduced && <p className="sub">※は軽減税率の対象です。</p>}
+        {reduced && <p className="sub">※は軽減税率の対象です。{invoice.lines.some((l) => l.optionsYen > 0n) && "追加の料金は、標準税率の対象です。"}</p>}
         <dl className="totals">
           <Taxes taxes={invoice.taxes} />
           <div className="sum"><dt>合計（税込み）</dt><dd className="price">{yen(invoice.totalYen)}</dd></div>

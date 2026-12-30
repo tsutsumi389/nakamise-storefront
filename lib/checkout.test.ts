@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkAddress, prefectures, readAddress, readLines } from "./checkout.ts";
+import { create } from "@bufbuild/protobuf";
+import { CartLineSchema } from "@nakamise/contracts/order/v1/order_service";
+import { checkAddress, prefectures, readAddress, readLines, writeLines } from "./checkout.ts";
 
 function form(change: Record<string, string> = {}) {
   const f = new FormData();
@@ -23,8 +25,10 @@ test("直す欄を示す", () => {
 test("都道府県は47", () => assert.equal(new Set(prefectures).size, 47));
 
 test("壊れた明細は空にする", () => {
-  assert.deepEqual(readLines('[{"skuId":"a","quantity":"2"}]'), [{ skuId: "a", quantity: 2n }]);
+  const answers = [{ option: "名入れ", value: "太郎" }];
+  const line = create(CartLineSchema, { skuId: "a", quantity: 2n, customizations: [{ quantity: 1n, answers }, { quantity: 1n }] });
+  assert.deepEqual(readLines(writeLines([line])), [{ skuId: "a", quantity: 2n, customizations: [{ quantity: 1n, answers }, { quantity: 1n, answers: [] }] }]);
   assert.deepEqual(readLines("x"), []);
-  assert.deepEqual(readLines('[{"skuId":"a","quantity":"x"}]'), []);
+  assert.deepEqual(readLines('[{"skuId":"a","parts":[{"quantity":"x"}]}]'), []);
   assert.deepEqual(readLines(null), []);
 });

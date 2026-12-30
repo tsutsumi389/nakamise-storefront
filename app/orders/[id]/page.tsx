@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { AddressText } from "@/components/address-text";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CancelForm } from "@/components/cancel-form";
+import { Customizations } from "@/components/customizations";
+import { TruckIcon } from "@/components/icons";
 import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
 import { Progress } from "@/components/progress";
@@ -14,7 +16,7 @@ import { Totals } from "@/components/totals";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
 import { Steps } from "@/components/steps";
-import { points, yen } from "@/lib/format";
+import { dateOnlyLabel, points, yen } from "@/lib/format";
 import { chargedYen, dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
 import { getMember } from "@/lib/session";
@@ -85,6 +87,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                 <Progress order={s} />
                 {s.cancelReason && <p className="sub">理由: {s.cancelReason}</p>}
                 {refund && <p className="done">{refund}</p>}
+                {s.shipBy && [SellerOrderStatus.CONFIRMED, SellerOrderStatus.PREPARING].includes(s.status) && <p className="until"><TruckIcon /><span><strong>{dateOnlyLabel(s.shipBy)}</strong>までに発送します。</span></p>}
                 {d && (
                   <dl className="tracking">
                     <div><dt>発送</dt><dd>{dateLabel(d.shippedAt?.seconds)}</dd></div>
@@ -107,6 +110,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
                       <div>
                         <Link href={`/products/${l.productId}`}>{l.productName}</Link>
                         <p className="sub">{l.skuName && `${l.skuName}　`}{String(l.quantity)}点</p>
+                        <Customizations line={l} />
                       </div>
                       <p className="price">{yen(l.amountYen)}</p>
                       {reviews && delivered.includes(s.id) && s.lines.findIndex((o) => o.productId === l.productId) === i && (

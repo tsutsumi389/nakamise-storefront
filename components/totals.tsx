@@ -2,7 +2,7 @@ import type { CartShop } from "@nakamise/contracts/order/v1/order_service";
 import { points, yen } from "@/lib/format";
 
 type Props = {
-  shops: Pick<CartShop, "shopId" | "shopName" | "itemsTotalYen" | "shippingFeeYen" | "discountYen">[];
+  shops: (Pick<CartShop, "shopId" | "shopName" | "itemsTotalYen" | "shippingFeeYen" | "discountYen"> & Partial<Pick<CartShop, "shippingFeeVaries">>)[];
   mallDiscount: bigint;
   used: bigint;
   couponName: string;
@@ -18,7 +18,7 @@ export function Totals({ shops, mallDiscount, used, couponName, total }: Props) 
         <div key={s.shopId}>
           <dt>{s.shopName}</dt>
           <dd>{yen(s.itemsTotalYen)}</dd>
-          <dt className="sub">送料</dt>
+          <dt className="sub">送料{s.shippingFeeVaries && "（届け先で変わります）"}</dt>
           <dd className="sub">{s.shippingFeeYen > 0n ? yen(s.shippingFeeYen) : "無料"}</dd>
           {s.discountYen > 0n && <><dt className="off">{couponName}</dt><dd className="off">-{yen(s.discountYen)}</dd></>}
         </div>
