@@ -45,4 +45,5 @@ npm run dev -- -p 13000
 - 注文では、お客さまが確認した中身と支払額をそのまま送ります。変わっていたら注文せず、確認し直してもらいます。
 - APIはサーバー側だけから呼びます。トークンをブラウザーに渡しません。
 - APIの型は [nakamise-contracts](https://github.com/tsutsumi389/nakamise-contracts) から取り込みます。
+- 画面には `proxy.ts` で守りのヘッダーを付けます。使い捨ての値（nonce）のないスクリプトは動きません。`<script>` を足すときは、`Content-Security-Policy` が許すかを確かめます。
 - 商品の画像は店舗が登録したURLです。サーバーから取りに行かないよう、Next.js の画像の最適化は使いません。
