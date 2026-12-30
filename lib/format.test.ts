@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { closedLabel, dateOnlyLabel, listHref, points, priceRange, ratingLabel, regionalFees, shippingLabel, stockLabel, stockLevel, untilFreeShipping } from "./format.ts";
+import { closedLabel, dateOnlyLabel, lastDay, listHref, points, priceRange, ratingLabel, regionalFees, shippingLabel, stockLabel, stockLevel, untilFreeShipping } from "./format.ts";
 
 test("価格の幅", () => {
   assert.equal(priceRange([1200n]), "1,200円");
@@ -53,4 +53,9 @@ test("送料無料までの額", () => {
   assert.equal(untilFreeShipping(3000n, 0n, 5000n), undefined, "すでに無料");
   assert.equal(untilFreeShipping(3000n, 800n, 0n), undefined, "無料にならない店舗");
   assert.equal(untilFreeShipping(0n, 800n, 5000n), undefined, "買える商品がない");
+});
+
+test("特集の最後の日は、終わる時刻の直前の日", () => {
+  assert.equal(lastDay({ seconds: BigInt(Date.parse("2027-05-10T00:00:00+09:00") / 1000) }), "5月9日(日)");
+  assert.equal(lastDay({ seconds: BigInt(Date.parse("2027-05-09T18:00:00+09:00") / 1000) }), "5月9日(日)");
 });
