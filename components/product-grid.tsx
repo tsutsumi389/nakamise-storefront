@@ -4,7 +4,9 @@ import { yen } from "@/lib/format";
 import { ProductImage } from "./product-image";
 import { Stars } from "./stars";
 
-export function ProductGrid({ products, showShop = true }: { products: ProductHit[]; showShop?: boolean }) {
+type Props = { products: ProductHit[]; showShop?: boolean; /** 商品のIDごとの、勧める理由。 */ comments?: Map<string, string> };
+
+export function ProductGrid({ products, showShop = true, comments }: Props) {
   return (
     <ul className="grid">
       {products.map((p, i) => (
@@ -15,6 +17,7 @@ export function ProductGrid({ products, showShop = true }: { products: ProductHi
             <span className="name">{p.name}</span>
             <span className="price">{yen(p.minPriceYen)}{p.minPriceYen !== p.maxPriceYen && "から"}{!p.inStock && <small>売り切れ</small>}</span>
             {p.reviewCount > 0n && <Stars ratingX10={p.ratingX10} count={p.reviewCount} />}
+            {comments?.get(p.productId) && <span className="comment">{comments.get(p.productId)}</span>}
           </Link>
         </li>
       ))}

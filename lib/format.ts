@@ -68,3 +68,7 @@ export function listHref(params: Record<string, string | undefined>): string {
   const q = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !!e[1]));
   return q.size > 0 ? `/?${q}` : "/";
 }
+
+const featureDay = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Tokyo" });
+/** 終わる時刻から、日本時間での最後の日を書く。0時に終わるときは、その前の日になる。 */
+export const lastDay = (t: { seconds: bigint }) => featureDay.format((Number(t.seconds) - 1) * 1000);
