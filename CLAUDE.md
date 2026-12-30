@@ -18,6 +18,7 @@ node --test lib/format.test.ts                 # 1つだけ試す
 - `app/`: 画面。更新の操作は `app/actions.ts` の Server Action に置く。
 - `components/`: 画面の部品。
 - `lib/`: API の呼び出し（`api.ts`、`orders.ts`）、トークン、入力の確認、表示の整形。テストは同じ場所の `*.test.ts`。
+- `proxy.ts`、`lib/security-headers.ts`: すべての画面に付ける、守りのヘッダー。
 - `app/tokens.css`、`app/globals.css`: 見た目の変数と共通の部品。
 
 ## 書き方
