@@ -10,7 +10,10 @@ export async function AccountLinks() {
   if (!member) return <LoginLink />;
   return (
     <AccountMenu name={member.name} unread={await hasUnread()}>
-      <form action={logout}><button type="submit">ログアウト</button></form>
+      <form action={logout}>
+        <button type="submit">ログアウト</button>
+        <button type="submit" name="everywhere">すべての端末からログアウト</button>
+      </form>
     </AccountMenu>
   );
 }
