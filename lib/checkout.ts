@@ -59,7 +59,8 @@ export function readLines(json: FormDataEntryValue | null): { skuId: string; qua
     const rows = JSON.parse(String(json)) as OrderLineInput[];
     return rows.map((r) => {
       const customizations = r.parts.map((p) => ({ quantity: BigInt(p.quantity), answers: p.answers }));
-      return { skuId: String(r.skuId), quantity: totalOf(customizations), customizations };
+      // order は、何も選んでいない商品の答えを空で持つ。形が違うと「内容が変わった」とされ、注文できない。
+      return { skuId: String(r.skuId), quantity: totalOf(customizations), customizations: customizations.some((p) => p.answers.length > 0) ? customizations : [] };
     });
   } catch {
     return [];

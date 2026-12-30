@@ -24,6 +24,11 @@ test("直す欄を示す", () => {
 
 test("都道府県は47", () => assert.equal(new Set(prefectures).size, 47));
 
+test("何も選んでいない商品は、答えを空にして送る", () => {
+  const line = create(CartLineSchema, { skuId: "a", quantity: 2n });
+  assert.deepEqual(readLines(writeLines([line])), [{ skuId: "a", quantity: 2n, customizations: [] }]);
+});
+
 test("壊れた明細は空にする", () => {
   const answers = [{ option: "名入れ", value: "太郎" }];
   const line = create(CartLineSchema, { skuId: "a", quantity: 2n, customizations: [{ quantity: 1n, answers }, { quantity: 1n }] });
