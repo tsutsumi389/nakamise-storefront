@@ -6,14 +6,15 @@ import { cache } from "react";
 import { env } from "./env";
 import { memberTokens } from "./identity";
 
-// どの値も、知っている人が本人として扱われる。スクリプトから読めない Cookie にだけ入れる。
+// viewed のほかは、知っている人が本人として扱われる。スクリプトから読めない Cookie にだけ入れる。
 //   session: ログインを続けるための値
 //   guest:   ログイン前のカートの持ち主を見分ける、ブラウザーごとの番号
 //   login:   ログイン画面へ行っている間だけ使う値
-type Name = "session" | "guest" | "login";
+//   viewed:  最近見た商品のID。会員の番号とは結び付けず、サービスにも保存しない
+type Name = "session" | "guest" | "login" | "viewed";
 
 const day = 24 * 60 * 60;
-const maxAge: Record<Name, number> = { session: 180 * day, guest: 180 * day, login: 10 * 60 }; // session の実際の期限は identity が決める
+const maxAge: Record<Name, number> = { session: 180 * day, guest: 180 * day, login: 10 * 60, viewed: 90 * day }; // session の実際の期限は identity が決める
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const secure = () => env("PUBLIC_URL").startsWith("https:");

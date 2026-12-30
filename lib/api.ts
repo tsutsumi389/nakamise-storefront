@@ -72,6 +72,14 @@ export async function optional<T>(p: Promise<T>, empty: T): Promise<T> {
 export const listRelated = (productId: string) =>
   optional(api().search.listRelatedProducts({ productId, limit: 4 }).then((r) => r.products), []);
 
+/** いくつかの商品に近い、在庫のある商品。先にある商品ほど重くみる。空なら、よく売れている商品。 */
+export const listRecommended = (productIds: string[]) =>
+  optional(api().search.listRecommendedProducts({ productIds: productIds.slice(0, 20), limit: 10 }).then((r) => r.products), []);
+
+/** いま販売している商品を、渡した順で返す。 */
+export const listProducts = async (productIds: string[]) =>
+  productIds.length > 0 ? optional(api().search.batchGetProducts({ productIds }).then((r) => r.products), []) : [];
+
 export const listReviews = cache((productId: string, pageToken?: string) =>
   optional(orUndefined(api().support.listReviews({ productId, pageToken, pageSize: 10 })), undefined));
 

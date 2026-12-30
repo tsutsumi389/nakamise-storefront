@@ -4,8 +4,10 @@ import { Filters } from "@/components/filters";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopList } from "@/components/shop-list";
+import { ForYouShelf, PopularShelf, ViewedShelf } from "@/components/suggestions";
 import { getCategories, searchProducts } from "@/lib/api";
 import { listHref } from "@/lib/format";
+import { viewedIds } from "@/lib/viewed";
 import { activeFilters, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -27,6 +29,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       {top && <Hero images={images} />}
       {top && <FeatureShelf />}
+      {top && <ViewedShelf />}
+      {top && <ForYouShelf />}
+      {top && (await viewedIds()).length > 0 && <PopularShelf />}
       <div className="head">
         <div>
           {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}
@@ -57,6 +62,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           )}
         </div>
       )}
+      {products.length === 0 && <ForYouShelf />}
       {(s.page || result?.nextPageToken) && (
         <nav className="pages" aria-label="ページ">
           {s.page && <Link className="button quiet" href={href({})}>最初のページ</Link>}

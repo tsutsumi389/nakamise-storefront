@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddToCart } from "@/components/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
 import { TruckIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductImage } from "@/components/product-image";
+import { RecordView } from "@/components/record-view";
 import { Reviews } from "@/components/reviews";
 import { Stars } from "@/components/stars";
+import { ViewedShelf } from "@/components/suggestions";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { isFavorite } from "@/lib/favorites";
 import { dateOnlyLabel, listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
@@ -28,17 +31,20 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
     getShop(product.shopId),
     getAvailability(skus.map((s) => s.id)),
     getCategories(),
-    searchProducts({ shopId: product.shopId, pageSize: 5 }),
+    searchProducts({ shopId: product.shopId, pageSize: 9 }),
     listRelated(id),
     listReviews(id, typeof page === "string" ? page : undefined),
     getMember().catch(() => undefined),
     isFavorite(id),
   ]);
   const category = categories.find((c) => c.id === content.categoryId);
-  const others = (sameShop?.products ?? []).filter((p) => p.productId !== id).slice(0, 4);
+  const others = (sameShop?.products ?? []).filter((p) => p.productId !== id && !related.some((r) => r.productId === p.productId)).slice(0, 4);
+
+  const soldOut = skus.every((s) => stockLevel(stock.get(s.id)) === "none");
 
   return (
     <>
+      <RecordView product={id} />
       <nav className="crumbs" aria-label="いまの場所">
         <Link href="/">すべての商品</Link>
         {category && <Link href={listHref({ category: category.id })}>{category.name}</Link>}
@@ -63,6 +69,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             }))}
             options={optionFields(content.options)}
           />
+          {soldOut && related.some((p) => p.inStock) && <a href="#related" className="button">いま買える、近い商品を見る</a>}
           <FavoriteButton product={id} on={favorite} member={member !== undefined} />
           {shop?.shippingRule && (
             <p className="delivery">
@@ -82,7 +89,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       </article>
       {reviews && <Reviews productId={id} reviews={reviews.reviews} next={reviews.nextPageToken} paged={typeof page === "string"} />}
       {related.length > 0 && (
-        <section>
+        <section id="related">
           <div className="head"><h2>この商品を見た人へのおすすめ</h2></div>
           <ProductGrid products={related} />
         </section>
@@ -93,6 +100,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
           <ProductGrid products={others} showShop={false} />
         </section>
       )}
+      <Suspense><ViewedShelf except={id} /></Suspense>
     </>
   );
 }
