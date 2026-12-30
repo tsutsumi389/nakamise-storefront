@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeatureShelf } from "@/components/features";
 import { Filters } from "@/components/filters";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
@@ -25,6 +26,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       {top && <Hero images={images} />}
+      {top && <FeatureShelf />}
       <div className="head">
         <div>
           {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}

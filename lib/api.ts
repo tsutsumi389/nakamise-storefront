@@ -2,6 +2,7 @@ import "server-only";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-node";
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
+import { FeatureService } from "@nakamise/contracts/catalog/v1/feature_service";
 import { InventoryService } from "@nakamise/contracts/inventory/v1/inventory_service";
 import { PromotionService } from "@nakamise/contracts/promotion/v1/promotion_service";
 import { SellerService } from "@nakamise/contracts/seller/v1/seller_service";
@@ -26,6 +27,7 @@ function clients() {
   const transport = createConnectTransport({ baseUrl: env("API_URL"), httpVersion: "1.1", interceptors: [authenticate], defaultTimeoutMs: 5_000 });
   return {
     catalog: createClient(CatalogService, transport),
+    features: createClient(FeatureService, transport),
     search: createClient(SearchService, transport),
     support: createClient(SupportService, transport),
     promotion: createClient(PromotionService, transport),
@@ -35,10 +37,10 @@ function clients() {
 }
 
 let shared: ReturnType<typeof clients> | undefined;
-const api = () => (shared ??= clients());
+export const api = () => (shared ??= clients());
 
 /** 見つからないときと、IDの形が正しくないときは undefined を返す。 */
-async function orUndefined<T>(p: Promise<T>): Promise<T | undefined> {
+export async function orUndefined<T>(p: Promise<T>): Promise<T | undefined> {
   try {
     return await p;
   } catch (e) {
@@ -58,7 +60,7 @@ export async function searchProducts(q: SearchQuery & { shopId?: string; pageSiz
 }
 
 /** 本文ではない部分のための取得。失敗しても画面全体は止めず、空にする。 */
-async function optional<T>(p: Promise<T>, empty: T): Promise<T> {
+export async function optional<T>(p: Promise<T>, empty: T): Promise<T> {
   try {
     return await p;
   } catch (e) {
