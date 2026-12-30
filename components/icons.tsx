@@ -24,3 +24,7 @@ export const CartIcon = () => (
 export const PersonIcon = () => (
   <svg {...line} width={24} height={24}><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6" /></svg>
 );
+
+export const HeartIcon = () => (
+  <svg {...line}><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" /></svg>
+);

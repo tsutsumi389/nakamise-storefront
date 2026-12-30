@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
+import { FavoriteButton } from "@/components/favorite-button";
 import { TruckIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductImage } from "@/components/product-image";
 import { Reviews } from "@/components/reviews";
 import { Stars } from "@/components/stars";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
+import { isFavorite } from "@/lib/favorites";
 import { listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
+import { getMember } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
   const product = await getProduct((await params).id);
@@ -20,13 +23,15 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const product = await getProduct(id);
   if (!product?.content) notFound();
   const { content, skus } = product;
-  const [shop, stock, categories, sameShop, related, reviews] = await Promise.all([
+  const [shop, stock, categories, sameShop, related, reviews, member, favorite] = await Promise.all([
     getShop(product.shopId),
     getAvailability(skus.map((s) => s.id)),
     getCategories(),
     searchProducts({ shopId: product.shopId, pageSize: 5 }),
     listRelated(id),
     listReviews(id, typeof page === "string" ? page : undefined),
+    getMember().catch(() => undefined),
+    isFavorite(id),
   ]);
   const category = categories.find((c) => c.id === content.categoryId);
   const others = (sameShop?.products ?? []).filter((p) => p.productId !== id).slice(0, 4);
@@ -56,6 +61,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
               id: s.id, name: s.name || (skus.length > 1 ? content.name : ""), price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
             }))}
           />
+          <FavoriteButton product={id} on={favorite} member={member !== undefined} />
           {shop?.shippingRule && (
             <p className="delivery"><TruckIcon />{shippingLabel(shop.shippingRule.flatFeeYen, shop.shippingRule.freeThresholdYen)}</p>
           )}

@@ -9,6 +9,7 @@ import { getAvailability } from "@/lib/api";
 import { messageOf } from "@/lib/caller";
 import { addedQuantity } from "@/lib/cart";
 import { type Address, type AddressErrors, addressOf, checkAddress, readAddress, readLines } from "@/lib/checkout";
+import { setFavorite, setFavoriteNotice } from "@/lib/favorites";
 import { failureLabel } from "@/lib/order-text";
 import * as orders from "@/lib/orders";
 import { env } from "@/lib/env";
@@ -232,6 +233,28 @@ export async function changeAddress(_: CartState, form: FormData): Promise<CartS
     return { error: messageOf(e) };
   }
   revalidatePath("/addresses", "layout");
+  return {};
+}
+
+export async function changeFavorite(_: CartState, form: FormData): Promise<CartState> {
+  const id = text(form, "product");
+  try {
+    await setFavorite(id, text(form, "do") === "add");
+  } catch (e) {
+    return { error: messageOf(e) };
+  }
+  revalidatePath("/favorites");
+  revalidatePath(`/products/${id}`);
+  return {};
+}
+
+export async function changeFavoriteNotice(_: CartState, form: FormData): Promise<CartState> {
+  try {
+    await setFavoriteNotice(text(form, "notice") === "on");
+  } catch (e) {
+    return { error: messageOf(e) };
+  }
+  revalidatePath("/favorites");
   return {};
 }
 
