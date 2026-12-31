@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div>
           {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}
           {!top && result && <p className="sub" role="status">{String(result.total)}件</p>}
-          {liked.length > 0 && products.length > 1 && <p className="sub"><Link href="/viewed" className="link">最近見た商品</Link>に近いものを上げています</p>}
+          {liked.length > 0 && products.length > 1 && <p className="sub">おすすめ順に<Link href="/viewed" className="link">最近見た商品</Link>を使っています</p>}
         </div>
         <nav className="chips" aria-label="カテゴリ">
           <Link href={href({ category: undefined })} aria-current={s.category ? undefined : "page"}>すべて</Link>
