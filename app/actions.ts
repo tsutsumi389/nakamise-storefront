@@ -10,6 +10,7 @@ import { getAvailability } from "@/lib/api";
 import { messageOf } from "@/lib/caller";
 import { addedQuantity } from "@/lib/cart";
 import { type Address, type AddressErrors, addressOf, checkAddress, readAddress, readLines } from "@/lib/checkout";
+import { joinExperiments, recordOutcome } from "@/lib/experiments";
 import { setFavorite, setFavoriteNotice } from "@/lib/favorites";
 import { failureLabel } from "@/lib/order-text";
 import { type Answer, changePart, parseAnswers, readAnswers, totalOf } from "@/lib/options";
@@ -50,6 +51,8 @@ export async function addToCart(_: AddState, form: FormData): Promise<AddState> 
   } catch (e) {
     return { error: messageOf(e), answers };
   }
+  await recordOutcome("carted");
+  await joinExperiments();
   revalidatePath("/", "layout"); // 上の帯の点数を直す
   return { added: randomUUID(), total };
 }
@@ -108,6 +111,7 @@ export async function checkout(prev: CheckoutState, form: FormData): Promise<Che
       const why = failureLabel[res.order.failureReason] ?? failureLabel[OrderFailureReason.UNSPECIFIED];
       return { ...again, key: randomUUID(), error: why };
     }
+    await recordOutcome({ orderId: res.order.id });
     if (!saved && saveAddress) {
       // 住所帳に入らなくても、受け付けた注文はそのまま進める。
       await createAddress(address, false, prev.key).catch((e: unknown) => console.error(e));

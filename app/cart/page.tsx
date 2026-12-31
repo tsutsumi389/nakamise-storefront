@@ -5,11 +5,13 @@ import { Suspense } from "react";
 import { CartItemForm } from "@/components/cart-item-form";
 import { TruckIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
+import { RecordExperiment } from "@/components/record-experiment";
 import { ForYouShelf, RecommendedShelf, ViewedShelf } from "@/components/suggestions";
 import { Steps } from "@/components/steps";
 import { Totals } from "@/components/totals";
 import { listAddresses } from "@/lib/addresses";
 import { getShop } from "@/lib/api";
+import { experimentOn } from "@/lib/experiments";
 import { dateOnlyLabel, points, untilFreeShipping, yen } from "@/lib/format";
 import { answersLabel, partsOf } from "@/lib/options";
 import { issueLabel } from "@/lib/order-text";
@@ -32,6 +34,7 @@ export default async function CartPage() {
       <Suspense><ViewedShelf /><ForYouShelf /></Suspense></>
     );
   }
+  const suggestions = await experimentOn("cart", true);
   // 送料の決まりを読めなくても、カートは見せる。
   const rules = new Map(await Promise.all(cart.shops.map(async (s) => [s.shopId, (await getShop(s.shopId).catch((e: unknown) => { console.error(e); return undefined; }))?.shippingRule] as const)));
   return (
@@ -85,7 +88,8 @@ export default async function CartPage() {
           )}
         </aside>
       </div>
-      <Suspense><RecommendedShelf title="こちらもいかがですか" products={cart.shops.flatMap((s) => s.lines.map((l) => l.productId))} /></Suspense>
+      <RecordExperiment experiment={suggestions.experiment} />
+      {!suggestions.b && <Suspense><RecommendedShelf title="こちらもいかがですか" products={cart.shops.flatMap((s) => s.lines.map((l) => l.productId))} /></Suspense>}
     </>
   );
 }
