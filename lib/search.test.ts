@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SortOrder } from "@nakamise/contracts/search/v1/search_service";
-import { activeFilters, isFiltered, readSearch, searchParams } from "./search.ts";
+import { activeFilters, canPersonalize, isFiltered, readSearch, searchParams } from "./search.ts";
 
 test("URLの条件を読み、同じURLに戻せる", () => {
-  const params = { q: "湯のみ", category: "c", sort: "cheap", min: "500", max: "3000", stock: "1", rating: "40", page: "t" };
+  const params = { q: "湯のみ", category: "c", sort: "cheap", min: "500", max: "3000", stock: "1", rating: "40", page: "t", seen: "3" };
   const s = readSearch(params);
   assert.equal(s.sort, SortOrder.PRICE_ASC);
   assert.equal(s.min, 500n);
@@ -28,4 +28,18 @@ test("効いている絞り込みを、1つずつ外せる形で並べる", () =
   assert.deepEqual([left[2]?.stock, left[2]?.rating], [undefined, "40"]);
   assert.deepEqual(activeFilters(readSearch({ max: "3000" })).map((f) => f.text), ["3,000円まで"]);
   assert.deepEqual(activeFilters(readSearch({ q: "皿", sort: "cheap" })), []);
+});
+
+test("おすすめ順で探しているときだけ、その人に合わせる", () => {
+  assert.equal(canPersonalize(readSearch({ q: "皿" })), true);
+  assert.equal(canPersonalize(readSearch({ category: "c", min: "500" })), true);
+  assert.equal(canPersonalize(readSearch({ q: "皿", sort: "cheap" })), false);
+  assert.equal(canPersonalize(readSearch({ stock: "1" })), false);
+});
+
+test("見た回数は、続きのページにだけ付ける", () => {
+  assert.equal(readSearch({ q: "皿", seen: "3" }).seen, undefined);
+  assert.equal(readSearch({ q: "皿", page: "24", seen: "0" }).seen, 0);
+  assert.equal(readSearch({ q: "皿", page: "24", seen: "x" }).seen, undefined);
+  assert.equal(searchParams({ q: "皿", seen: 3 }).seen, undefined);
 });

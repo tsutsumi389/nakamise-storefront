@@ -7,18 +7,22 @@ import { ShopList } from "@/components/shop-list";
 import { ForYouShelf, PopularShelf, ViewedShelf } from "@/components/suggestions";
 import { getCategories, searchProducts } from "@/lib/api";
 import { listHref } from "@/lib/format";
-import { viewedIds } from "@/lib/viewed";
-import { activeFilters, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
+import { viewedAsOf, viewedIds } from "@/lib/viewed";
+import { activeFilters, canPersonalize, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const s = readSearch(await searchParams);
-  const [categories, result] = await Promise.all([getCategories(), searchProducts(s)]);
+  // その人に合わせるかどうかは、ここだけで決める。合わせないときは、見た商品を search に渡さない。
+  const personalize = canPersonalize(s);
+  const viewed = await viewedAsOf(s.seen);
+  const liked = personalize ? viewed.ids : [];
+  const [categories, result] = await Promise.all([getCategories(), searchProducts({ ...s, liked })]);
   const products = result?.products ?? [];
   const counts = new Map(result?.categories.map((c) => [c.categoryId, c.count]));
   const current = categories.find((c) => c.id === s.category)?.name;
   const heading = s.q ? `「${s.q}」の検索結果` : (current ?? "すべての商品");
   // 条件を変えたら、最初のページに戻す。
-  const href = (change: SearchQuery) => listHref(toParams({ ...s, page: undefined, ...change }));
+  const href = (change: SearchQuery) => listHref(toParams({ ...s, page: undefined, seen: undefined, ...change }));
 
   const active = activeFilters(s);
   const filtered = isFiltered(s);
@@ -36,6 +40,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div>
           {top ? <h2>{heading}</h2> : <h1>{heading}</h1>}
           {!top && result && <p className="sub" role="status">{String(result.total)}件</p>}
+          {liked.length > 0 && products.length > 1 && <p className="sub"><Link href="/viewed" className="link">最近見た商品</Link>に近いものを上げています</p>}
         </div>
         <nav className="chips" aria-label="カテゴリ">
           <Link href={href({ category: undefined })} aria-current={s.category ? undefined : "page"}>すべて</Link>
@@ -66,7 +71,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {(s.page || result?.nextPageToken) && (
         <nav className="pages" aria-label="ページ">
           {s.page && <Link className="button quiet" href={href({})}>最初のページ</Link>}
-          {result?.nextPageToken && <Link className="button" href={href({ page: result.nextPageToken })}>次のページ</Link>}
+          {result?.nextPageToken && <Link className="button" href={href({ page: result.nextPageToken, seen: personalize ? viewed.seen : undefined })}>次のページ</Link>}
         </nav>
       )}
       {top && products.length > 0 && (

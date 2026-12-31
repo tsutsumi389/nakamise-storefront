@@ -12,6 +12,8 @@ export type SearchQuery = {
   /** 評価の平均の下限。10倍した整数。 */
   rating?: number;
   page?: string;
+  /** 最初のページを開いたときまでに、商品を見た回数。続きのページにだけ付ける。 */
+  seen?: number;
 };
 
 export const sorts = [
@@ -32,9 +34,11 @@ export function readSearch(params: Params): SearchQuery {
   const one = (k: string) => { const v = params[k]; return (Array.isArray(v) ? v[0] : v)?.trim() || undefined; };
   let [min, max] = [yen(one("min")), yen(one("max"))];
   if (min && max && min > max) [min, max] = [max, min];
+  const page = one("page");
   return {
     q: one("q")?.slice(0, 100), category: one("category"), sort: sorts.find((s) => s.key && s.key === one("sort"))?.value, min, max,
-    stock: one("stock") === "1" || undefined, rating: ["30", "40", "45"].includes(one("rating") ?? "") ? Number(one("rating")) : undefined, page: one("page"),
+    stock: one("stock") === "1" || undefined, rating: ["30", "40", "45"].includes(one("rating") ?? "") ? Number(one("rating")) : undefined, page,
+    seen: page && /^\d{1,9}$/.test(one("seen") ?? "") ? Number(one("seen")) : undefined,
   };
 }
 
@@ -42,7 +46,7 @@ export function readSearch(params: Params): SearchQuery {
 export function searchParams(s: SearchQuery): Record<string, string | undefined> {
   return {
     q: s.q, category: s.category, sort: sorts.find((o) => o.value === s.sort)?.key, min: s.min?.toString(), max: s.max?.toString(),
-    stock: s.stock ? "1" : undefined, rating: s.rating?.toString(), page: s.page,
+    stock: s.stock ? "1" : undefined, rating: s.rating?.toString(), page: s.page, seen: s.page ? s.seen?.toString() : undefined,
   };
 }
 
@@ -58,3 +62,6 @@ export function activeFilters(s: SearchQuery): { text: string; without: SearchQu
 
 /** 絞り込みと並べ替えをしているか。 */
 export const isFiltered = (s: SearchQuery) => !!(s.sort || s.min || s.max || s.stock || s.rating);
+
+/** その人に合わせて並べてよい検索か。言葉かカテゴリで探し、おすすめ順で見ているときだけ。 */
+export const canPersonalize = (s: SearchQuery) => !s.sort && !!(s.q || s.category);

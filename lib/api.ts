@@ -52,10 +52,11 @@ export async function orUndefined<T>(p: Promise<T>): Promise<T | undefined> {
 
 export const getCategories = cache(async () => (await api().catalog.listCategories({})).categories);
 
-export async function searchProducts(q: SearchQuery & { shopId?: string; pageSize?: number }) {
+/** liked は、おすすめ順をその人に合わせるための商品。先にあるものほど重い。渡さなければ、だれにも同じ順。 */
+export async function searchProducts(q: SearchQuery & { shopId?: string; pageSize?: number; liked?: string[] }) {
   return orUndefined(api().search.searchProducts({
     query: q.q, categoryId: q.category, shopId: q.shopId, sort: q.sort, minPriceYen: q.min, maxPriceYen: q.max, inStockOnly: q.stock, minRatingX10: q.rating,
-    pageToken: q.page, pageSize: q.pageSize ?? 24,
+    pageToken: q.page, pageSize: q.pageSize ?? 24, likedProductIds: q.liked,
   }));
 }
 
