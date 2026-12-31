@@ -10,7 +10,7 @@ import { remembered } from "./remembered";
 import { readTrial, setCookie } from "./session";
 import { viewedIds } from "./viewed";
 
-const getRules = remembered(async () => (await api().experiments.listExperimentTargets({}, { timeoutMs: 1_000 })).targets, []);
+const getRules = remembered("experiments", async () => (await api().experiments.listExperimentTargets({}, { timeoutMs: 1_000 })).targets, []);
 
 /**
  * どちらを見せるかを決める。eligible は、AとBで見えるものが違う人か。対象にならない人には、いま全員に見せているほうを返す。

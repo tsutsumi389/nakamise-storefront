@@ -6,7 +6,7 @@ import { imageOf, photosOf, sameImage, type Trial, trialsOf } from "./image-test
 import { remembered } from "./remembered";
 import { readTrial } from "./session";
 
-const running = remembered(async () => (await api().imageTests.listRunningImageTests({}, { timeoutMs: 1_000 })).tests, []);
+const running = remembered("image-tests", async () => (await api().imageTests.listRunningImageTests({}, { timeoutMs: 1_000 })).tests, []);
 
 export const anyImageTest = async () => (await running()).length > 0;
 
