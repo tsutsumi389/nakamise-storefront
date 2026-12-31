@@ -1,35 +1,16 @@
 import "server-only";
-import { ExperimentEvent, type ExperimentTargetStatus, ExperimentVariant } from "@nakamise/contracts/analytics/v1/experiment_service";
+import { ExperimentEvent, ExperimentVariant } from "@nakamise/contracts/analytics/v1/experiment_service";
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { api } from "./api";
 import { decide, type TargetName, visitsOf } from "./experiment-rules";
+import { countable } from "./image-test-rules";
+import { anyImageTest, imageTrials, recordImages } from "./image-tests";
+import { remembered } from "./remembered";
 import { readTrial, setCookie } from "./session";
+import { viewedIds } from "./viewed";
 
-// 決まりは、どの画面でも同じものを使い、少し古くてもよい。すべての画面で待たないよう、覚えておく。
-const freshMs = 15_000;
-let known: { rules: ExperimentTargetStatus[]; at: number } | undefined;
-let loading: Promise<ExperimentTargetStatus[]> | undefined;
-
-function load() {
-  return (loading ??= api().experiments.listExperimentTargets({}, { timeoutMs: 1_000 })
-    .then((r) => r.targets, (e: unknown) => {
-      // 実験は止まっても、買い物は止めない。前に読めたものを使う。
-      console.error(e);
-      return known?.rules ?? [];
-    })
-    .then((rules) => {
-      known = { rules, at: Date.now() };
-      loading = undefined;
-      return rules;
-    }));
-}
-
-async function getRules() {
-  if (!known) return load();
-  if (Date.now() - known.at > freshMs) void load();
-  return known.rules;
-}
+const getRules = remembered(async () => (await api().experiments.listExperimentTargets({}, { timeoutMs: 1_000 })).targets, []);
 
 /**
  * どちらを見せるかを決める。eligible は、AとBで見えるものが違う人か。対象にならない人には、いま全員に見せているほうを返す。
@@ -42,7 +23,8 @@ export async function experimentOn(name: TargetName, eligible: boolean) {
 
 /** 実験をしている間だけ、このブラウザーを振り分けるための番号を作る。Server Action と Route Handler の中だけで呼べる。 */
 export async function joinExperiments() {
-  if ((await getRules()).some((r) => r.running) && !(await readTrial())) await setCookie("trial", randomUUID());
+  if (await readTrial()) return;
+  if ((await getRules()).some((r) => r.running) || (await anyImageTest())) await setCookie("trial", randomUUID());
 }
 
 /** 実験の画面を見たことを残す。画面を作ってから実験が変わっていたら、残さない。 */
@@ -51,12 +33,24 @@ export async function recordSeen(experimentId: string) {
   if (visits.length > 0) await api().experiments.recordExperiment({ visits, event: ExperimentEvent.SEEN });
 }
 
-/** カートに入れたこと、注文したことを残す。お客さまを待たせないよう、返事をした後に送る。 */
-export async function recordOutcome(outcome: "carted" | { orderId: string }) {
+/** 写真のテストをしている商品を、一覧で見たことを残す。 */
+export async function recordImagesSeen(testIds: string[]) {
+  await recordImages(countable(await imageTrials(), testIds, await viewedIds()), { event: ExperimentEvent.SEEN });
+}
+
+/** 写真のテストをしている商品の画面を開いたことを残す。一覧で見ていない人の分は、analytics が数えない。 */
+export async function recordOpened(productId: string) {
+  await recordImages((await imageTrials()).filter((t) => t.productId === productId), { event: ExperimentEvent.OPENED });
+}
+
+/** カートに入れたこと、注文したことを残す。products は、その商品のID。お客さまを待たせないよう、返事をした後に送る。 */
+export async function recordOutcome(outcome: { products: string[]; orderId?: string }) {
   const visits = await visitsNow();
-  if (visits.length === 0) return;
-  const what = outcome === "carted" ? { event: ExperimentEvent.CARTED } : { event: ExperimentEvent.ORDERED, orderId: outcome.orderId };
-  after(() => api().experiments.recordExperiment({ visits, ...what }).catch((e: unknown) => console.error(e)));
+  const images = (await imageTrials()).filter((t) => outcome.products.includes(t.productId));
+  const { orderId } = outcome;
+  const what = orderId ? { event: ExperimentEvent.ORDERED, orderId } : { event: ExperimentEvent.CARTED };
+  if (visits.length > 0) after(() => api().experiments.recordExperiment({ visits, ...what }).catch((e: unknown) => console.error(e)));
+  if (images.length > 0) after(() => recordImages(images, what).catch((e: unknown) => console.error(e)));
 }
 
 const visitsNow = async () => visitsOf(await getRules(), await readTrial(), Date.now()).map(({ experimentId, visitorId, variant }) => ({ experimentId, visitorId, variant }));

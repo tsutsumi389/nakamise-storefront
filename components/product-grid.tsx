@@ -1,18 +1,22 @@
 import type { ProductHit } from "@nakamise/contracts/search/v1/search_service";
 import Link from "next/link";
 import { yen } from "@/lib/format";
+import { imageTrials } from "@/lib/image-tests";
 import { ProductImage } from "./product-image";
+import { RecordImage } from "./record-image";
 import { Stars } from "./stars";
 
 type Props = { products: ProductHit[]; showShop?: boolean; /** 商品のIDごとの、勧める理由。 */ comments?: Map<string, string> };
 
-export function ProductGrid({ products, showShop = true, comments }: Props) {
+export async function ProductGrid({ products, showShop = true, comments }: Props) {
+  const tests = new Map((await imageTrials()).map((t) => [t.productId, t.visit.experimentId]));
   return (
     <ul className="grid">
       {products.map((p, i) => (
         <li key={p.productId}>
           <Link href={`/products/${p.productId}`}>
             <span className="frame"><ProductImage src={p.imageUrl || undefined} alt={p.name} eager={i < 4} /></span>
+            {tests.has(p.productId) && <RecordImage test={tests.get(p.productId)} />}
             {showShop && <span className="shop">{p.shopName}</span>}
             <span className="name">{p.name}</span>
             <span className="price">{yen(p.minPriceYen)}{p.minPriceYen !== p.maxPriceYen && "から"}{!p.inStock && <small>売り切れ</small>}</span>

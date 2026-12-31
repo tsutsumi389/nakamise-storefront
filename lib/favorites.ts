@@ -1,11 +1,15 @@
 import "server-only";
 import { CustomerService } from "@nakamise/contracts/customer/v1/customer_service";
 import { callerOf, member, mustMember } from "./caller";
+import { withShownImages } from "./image-tests";
 
 const as = callerOf(CustomerService);
 
 /** 新しく入れたものが先頭。 */
-export const listFavorites = async () => as(await mustMember(), (c, o) => c.listFavorites({}, o));
+export async function listFavorites() {
+  const { favorites, notice } = await as(await mustMember(), (c, o) => c.listFavorites({}, o));
+  return { favorites: await withShownImages(favorites), notice };
+}
 
 /** ログインしていなければ false。分からないときも false にして、商品の画面は止めない。 */
 export async function isFavorite(productId: string): Promise<boolean> {

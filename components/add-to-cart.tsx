@@ -8,12 +8,13 @@ import { type OptionField, optionField } from "@/lib/options";
 export type SkuChoice = { id: string; name: string; price: string; stock: string; level: "none" | "few" | "many" };
 
 /** 種類と数量を選んでカートに入れる。種類が1つなら選ばせない。 */
-export function AddToCart({ skus, options }: { skus: SkuChoice[]; options: OptionField[] }) {
+export function AddToCart({ product, skus, options }: { product: string; skus: SkuChoice[]; options: OptionField[] }) {
   const [state, action, pending] = useActionState(addToCart, {});
   const first = skus.find((s) => s.level !== "none")?.id;
   const only = skus.length === 1 ? skus[0] : undefined;
   return (
     <form action={action} className="stack">
+      <input type="hidden" name="product" value={product} />
       {only ? (
         <p className="only">
           <input type="hidden" name="sku" value={only.id} />

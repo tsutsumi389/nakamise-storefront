@@ -14,6 +14,7 @@ import { ViewedShelf } from "@/components/suggestions";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { isFavorite } from "@/lib/favorites";
 import { dateOnlyLabel, listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
+import { shownPhotos } from "@/lib/image-tests";
 import { optionFields } from "@/lib/options";
 import { getMember } from "@/lib/session";
 
@@ -40,6 +41,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const category = categories.find((c) => c.id === content.categoryId);
   const others = (sameShop?.products ?? []).filter((p) => p.productId !== id && !related.some((r) => r.productId === p.productId)).slice(0, 4);
 
+  const photos = await shownPhotos(id, content.imageUrls);
   const soldOut = skus.every((s) => stockLevel(stock.get(s.id)) === "none");
 
   return (
@@ -51,8 +53,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
       </nav>
       <article className="product">
         <div className="photos">
-          <ProductImage src={content.imageUrls[0]} alt={content.name} eager />
-          {content.imageUrls.slice(1).map((url, i) => (
+          <ProductImage src={photos[0]} alt={content.name} eager />
+          {photos.slice(1).map((url, i) => (
             <ProductImage key={url} src={url} alt={`${content.name}（${i + 2}枚目）`} />
           ))}
         </div>
@@ -63,7 +65,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             {reviews && reviews.count > 0n && <a href="#reviews" className="rating"><Stars ratingX10={reviews.ratingX10} count={reviews.count} /></a>}
             <p className="big price">{priceRange(skus.map((s) => s.priceYen))}<small>（税込み）</small></p>
           </div>
-          <AddToCart
+          <AddToCart product={id}
             skus={skus.map((s) => ({
               id: s.id, name: s.name || (skus.length > 1 ? content.name : ""), price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
             }))}
