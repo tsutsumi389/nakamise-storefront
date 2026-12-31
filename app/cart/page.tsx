@@ -16,8 +16,8 @@ import { dateOnlyLabel, points, untilFreeShipping, yen } from "@/lib/format";
 import { imageTrials } from "@/lib/image-tests";
 import { imageOf } from "@/lib/image-test-rules";
 import { answersLabel, partsOf } from "@/lib/options";
-import { issueLabel } from "@/lib/order-text";
-import { getCart } from "@/lib/orders";
+import { issueLabel, unpaidOf } from "@/lib/order-text";
+import { getCart, listOrders } from "@/lib/orders";
 import { getMember } from "@/lib/session";
 
 export const metadata: Metadata = { title: "カート" };
@@ -36,6 +36,10 @@ export default async function CartPage() {
       <Suspense><ViewedShelf /><ForYouShelf /></Suspense></>
     );
   }
+  // 本人認証の途中で戻った人に、続きを案内する。注文を読めなくても、カートは見せる。
+  const unpaid = await getMember().then(async (m) => (m ? unpaidOf((await listOrders()).orders) : undefined)).catch((e: unknown) => { console.error(e); return undefined; });
+  const heldOnly = cart.shops.flatMap((s) => s.lines).every((l) => l.issue === CartIssue.UNSPECIFIED
+    || ((l.issue === CartIssue.OUT_OF_STOCK || l.issue === CartIssue.INSUFFICIENT_STOCK) && unpaid?.skus.has(l.skuId)));
   const trials = await imageTrials();
   const suggestions = await experimentOn("cart", true);
   // 送料の決まりを読めなくても、カートは見せる。
@@ -44,6 +48,12 @@ export default async function CartPage() {
     <>
       <Steps now={0} />
       <div className="head"><h1>カート</h1></div>
+      {unpaid && (
+        <div className="done added">
+          <span>支払いの途中の注文があります。</span>
+          <Link href={`/orders/${unpaid.id}`} className="button">注文の続きへ進む</Link>
+        </div>
+      )}
       <div className="split">
         <div className="stack">
           {cart.shops.map((shop) => {
@@ -52,7 +62,7 @@ export default async function CartPage() {
               <h2 id={`shop-${shop.shopId}`}><Link href={`/shops/${shop.shopId}`}>{shop.shopName}</Link></h2>
               <ul className="items">
                 {shop.lines.map((l) => {
-                  const issue = issueLabel(l.issue, l.available);
+                  const issue = issueLabel(l.issue, l.available, unpaid?.skus.has(l.skuId));
                   return (
                     <li key={l.skuId}>
                       <ProductImage src={imageOf(trials, l.productId, l.imageUrl) || undefined} alt={l.productName} />
@@ -87,7 +97,7 @@ export default async function CartPage() {
               <Link href="/checkout" className="button">注文手続きへ進む</Link>
             </div>
           ) : (
-            <p className="notice">注文できない商品があります。数量を変えるか、カートから外してください。</p>
+            <p className="notice">{heldOnly ? "この商品は、支払いの途中の注文に入っています。「注文の続きへ進む」から確かめてください。" : "注文できない商品があります。数量を変えるか、カートから外してください。"}</p>
           )}
         </aside>
       </div>

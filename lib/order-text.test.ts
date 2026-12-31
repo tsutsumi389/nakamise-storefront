@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create } from "@bufbuild/protobuf";
-import { ReturnSchema, ReturnStatus, SellerOrderSchema, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
-import { progressOf, refundLabel, returnItems, returnLabel } from "./order-text.ts";
+import { CartIssue, OrderSchema, OrderStatus, ReturnSchema, ReturnStatus, SellerOrderSchema, SellerOrderStatus } from "@nakamise/contracts/order/v1/order_service";
+import { issueLabel, progressOf, refundLabel, returnItems, returnLabel, unpaidOf } from "./order-text.ts";
 
 test("受け入れた数を除いて、まだ返せる数を出す", () => {
   const s = create(SellerOrderSchema, {
@@ -28,4 +28,14 @@ test("注文から届くまでの段階", () => {
   assert.ok(at(SellerOrderStatus.DELIVERED).every((p) => p.done));
   assert.deepEqual(at(SellerOrderStatus.CANCELED), []);
   assert.deepEqual(at(SellerOrderStatus.UNSPECIFIED), []);
+});
+
+test("支払いの途中の注文が押さえた在庫は、売り切れと見せない", () => {
+  const order = (id: string, status: OrderStatus, skuId: string) => create(OrderSchema, { id, status, sellerOrders: [{ lines: [{ skuId, quantity: 1n }] }] });
+  const unpaid = unpaidOf([order("3", OrderStatus.CONFIRMED, "c"), order("2", OrderStatus.AWAITING_PAYMENT, "a"), order("1", OrderStatus.AWAITING_PAYMENT, "b")]);
+  assert.deepEqual(unpaid, { id: "2", skus: new Set(["a", "b"]) });
+  assert.equal(unpaidOf([order("3", OrderStatus.CONFIRMED, "c")]), undefined);
+  assert.equal(issueLabel(CartIssue.OUT_OF_STOCK, 0n), "売り切れました");
+  assert.equal(issueLabel(CartIssue.OUT_OF_STOCK, 0n, true), "支払いの途中の注文で、在庫を押さえています");
+  assert.equal(issueLabel(CartIssue.INSUFFICIENT_STOCK, 1n, true), "支払いの途中の注文で押さえた分のほかに、在庫は残り1点です");
 });

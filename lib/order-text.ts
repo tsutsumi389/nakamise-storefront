@@ -11,11 +11,12 @@ export const failureLabel: Record<number, string> = {
   [OrderFailureReason.DISCOUNT_UNAVAILABLE]: "クーポンかポイントが使えなくなりました。代金は受け取っていません。",
 };
 
-export function issueLabel(issue: CartIssue, available: bigint): string | undefined {
+/** held は、この商品の在庫を、本人の支払いの途中の注文が押さえているか。 */
+export function issueLabel(issue: CartIssue, available: bigint, held = false): string | undefined {
   switch (issue) {
     case CartIssue.UNSPECIFIED: return undefined;
-    case CartIssue.OUT_OF_STOCK: return "売り切れました";
-    case CartIssue.INSUFFICIENT_STOCK: return `在庫は残り${available}点です`;
+    case CartIssue.OUT_OF_STOCK: return held ? "支払いの途中の注文で、在庫を押さえています" : "売り切れました";
+    case CartIssue.INSUFFICIENT_STOCK: return held ? `支払いの途中の注文で押さえた分のほかに、在庫は残り${available}点です` : `在庫は残り${available}点です`;
     case CartIssue.OPTIONS_CHANGED: return "店舗が選択肢を変えました。カートから外して、入れ直してください";
     default: return "いまは購入できません";
   }
@@ -56,6 +57,12 @@ export const chargedYen = (s: SellerOrder) => s.totalYen - s.mallDiscountYen - s
 /** 結果を待っている注文か。画面を自動で更新するかどうかに使う。 */
 export const isPending = (o: Order) =>
   o.status === OrderStatus.AWAITING_PAYMENT || o.sellerOrders.some((s) => (s.status === SellerOrderStatus.CANCELED && s.refundedYen < chargedYen(s)) || s.returns.some((r) => r.status === ReturnStatus.REFUNDING));
+
+/** 支払いの途中の注文のうち最も新しいものと、支払いの途中の注文が在庫を押さえている種類。なければ undefined。 */
+export function unpaidOf(orders: Order[]): { id: string; skus: Set<string> } | undefined {
+  const waiting = orders.filter((o) => o.status === OrderStatus.AWAITING_PAYMENT);
+  return waiting[0] && { id: waiting[0].id, skus: new Set(waiting.flatMap((o) => o.sellerOrders.flatMap((s) => s.lines.map((l) => l.skuId)))) };
+}
 
 export const returnReasons = [
   { value: ReturnReason.DEFECTIVE, text: "壊れている、または汚れている" },
