@@ -6,12 +6,12 @@ import { ProductImage } from "./product-image";
 import { RecordImage } from "./record-image";
 import { Stars } from "./stars";
 
-type Props = { products: ProductHit[]; showShop?: boolean; /** 商品のIDごとの、勧める理由。 */ comments?: Map<string, string> };
+type Props = { products: ProductHit[]; showShop?: boolean; /** 大きな写真で、少ない列に並べる。 */ large?: boolean; /** 商品のIDごとの、勧める理由。 */ comments?: Map<string, string> };
 
-export async function ProductGrid({ products, showShop = true, comments }: Props) {
+export async function ProductGrid({ products, showShop = true, large, comments }: Props) {
   const tests = new Map((await imageTrials()).map((t) => [t.productId, t.visit.experimentId]));
   return (
-    <ul className="grid">
+    <ul className={large ? "grid large" : "grid"}>
       {products.map((p, i) => (
         <li key={p.productId}>
           <Link href={`/products/${p.productId}`}>

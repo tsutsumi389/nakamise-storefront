@@ -20,7 +20,7 @@
     "@connectrpc/connect": "^2.4.2",
     "@connectrpc/connect-node": "^2.4.2",
     "@fontsource/line-seed-jp": "^6.0.0",
-    "@nakamise/contracts": "https://codeload.github.com/tsutsumi389/nakamise-contracts/tar.gz/ca11a6800164f6b9ceba887551f1566cf687660d",
+    "@nakamise/contracts": "https://codeload.github.com/tsutsumi389/nakamise-contracts/tar.gz/b1b60d683b34683772fb6da45b33d007f694d9e7",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

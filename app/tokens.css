@@ -19,6 +19,7 @@
 
   /* 文字 */
   --font: "LINE Seed JP", "Hiragino Sans", "Noto Sans JP", "Yu Gothic Medium", sans-serif;
+  --font-mincho: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", "Noto Serif CJK JP", serif;
   --text-s: 0.875rem;
   --text-m: 1rem;
   --text-l: 1.25rem;
