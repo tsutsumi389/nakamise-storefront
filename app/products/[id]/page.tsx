@@ -10,6 +10,7 @@ import { ProductImage } from "@/components/product-image";
 import { RecordView } from "@/components/record-view";
 import { Reviews } from "@/components/reviews";
 import { Stars } from "@/components/stars";
+import { ShopLogo } from "@/components/shop-page";
 import { ViewedShelf } from "@/components/suggestions";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
 import { isFavorite } from "@/lib/favorites";
@@ -60,7 +61,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         </div>
         <div className="detail">
           <div>
-            {shop && <Link href={`/shops/${shop.id}`} className="badge">{shop.profile?.name}</Link>}
+            {shop && <Link href={`/shops/${shop.id}`} className="badge"><ShopLogo src={shop.design?.logoUrl} />{shop.profile?.name}</Link>}
             <h1>{content.name}</h1>
             {reviews && reviews.count > 0n && <a href="#reviews" className="rating"><Stars ratingX10={reviews.ratingX10} count={reviews.count} /></a>}
             <p className="big price">{priceRange(skus.map((s) => s.priceYen))}<small>（税込み）</small></p>

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TruckIcon } from "@/components/icons";
+import type { CSSProperties } from "react";
 import { ProductGrid } from "@/components/product-grid";
-import { ProductImage } from "@/components/product-image";
-import { getShop, searchProducts } from "@/lib/api";
-import { closedLabel, dateOnlyLabel, regionalFees, shippingLabel, todayInJapan, yen } from "@/lib/format";
+import { ShopCover, ShopStories } from "@/components/shop-page";
+import { getShop, listProducts, searchProducts } from "@/lib/api";
+import { lookOf, shownSections } from "@/lib/shop-design";
+import { closedLabel, regionalFees, shippingLabel, todayInJapan, yen } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/shops/[id]">): Promise<Metadata> {
   const shop = await getShop((await params).id);
-  return { title: shop?.profile?.name, description: shop?.profile?.description.slice(0, 120) };
+  return { title: shop?.profile?.name, description: (shop?.profile?.description || shop?.design?.tagline)?.slice(0, 120) };
 }
 
 export default async function ShopPage({ params, searchParams }: PageProps<"/shops/[id]">) {
@@ -17,29 +18,29 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
   const page = (await searchParams).page;
   const shop = await getShop(id);
   if (!shop?.profile) notFound();
-  const { profile, shippingRule, shippingSchedule: schedule } = shop;
+  const { profile, shippingRule, shippingSchedule: schedule, design } = shop;
   const closed = schedule && closedLabel(schedule, todayInJapan());
-  const result = await searchProducts({ shopId: id, page: typeof page === "string" ? page : undefined });
+  const look = lookOf(design);
+  const first = typeof page !== "string";
+  // 続きのページでは、読み物を繰り返さない。
+  const sections = first ? design?.sections ?? [] : [];
+  const [result, picked] = await Promise.all([
+    searchProducts({ shopId: id, page: first ? undefined : page }),
+    listProducts([...new Set(sections.flatMap((s) => s.productIds))]),
+  ]);
   const products = result?.products ?? [];
-  const images = [...new Set(products.flatMap((p) => p.imageUrl || []))].slice(0, 3);
+  const stories = shownSections(sections, picked.filter((p) => p.shopId === id));
+  const photos = [...new Set(products.flatMap((p) => p.imageUrl || []))].slice(0, 3);
 
   return (
-    <>
-      <div className="cover">
-        <div>
-          <h1>{profile.name}</h1>
-          <p className="text">{profile.description}</p>
-          {shippingRule && <p className="delivery"><TruckIcon /><span>{shippingLabel(shippingRule)}{shop.shipBy && <><br />いま注文すると、<b>{dateOnlyLabel(shop.shipBy)}までに発送</b></>}</span></p>}
-        </div>
-        {images.length === 3 && (
-          <div className="trio" aria-hidden="true">
-            {images.map((src) => <ProductImage key={src} src={src} alt="" eager />)}
-          </div>
-        )}
-      </div>
+    <div className="shop-page" data-font={look.font} style={look.colors as CSSProperties}>
+      <ShopCover shop={shop} look={look} photos={photos} />
       {!shop.acceptingOrders && <p className="notice">この店舗は休止中です。再開するまで注文できません。</p>}
+      {first && design?.announcement && <p className="shop-news"><b>お知らせ</b><span className="text">{design.announcement}</span></p>}
+      <ShopStories sections={stories} />
+      {stories.length > 0 && <div className="head all-products"><h2>すべての商品</h2></div>}
       {products.length > 0 ? (
-        <ProductGrid products={products} showShop={false} />
+        <ProductGrid products={products} showShop={false} large={look.large} />
       ) : (
         <div className="empty"><p>販売中の商品はありません。</p></div>
       )}
@@ -67,6 +68,6 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
           {closed && <div><dt>休業日</dt><dd>{closed}</dd></div>}
         </dl>
       </section>
-    </>
+    </div>
   );
 }
