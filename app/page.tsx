@@ -3,9 +3,11 @@ import { FeatureShelf } from "@/components/features";
 import { Filters } from "@/components/filters";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
+import { RecordExperiment } from "@/components/record-experiment";
 import { ShopList } from "@/components/shop-list";
 import { ForYouShelf, PopularShelf, ViewedShelf } from "@/components/suggestions";
 import { getCategories, searchProducts } from "@/lib/api";
+import { experimentOn } from "@/lib/experiments";
 import { listHref } from "@/lib/format";
 import { viewedAsOf, viewedIds } from "@/lib/viewed";
 import { activeFilters, canPersonalize, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
@@ -13,8 +15,9 @@ import { activeFilters, canPersonalize, isFiltered, readSearch, type SearchQuery
 export default async function Home({ searchParams }: PageProps<"/">) {
   const s = readSearch(await searchParams);
   // その人に合わせるかどうかは、ここだけで決める。合わせないときは、見た商品を search に渡さない。
-  const personalize = canPersonalize(s);
   const viewed = await viewedAsOf(s.seen);
+  const search = await experimentOn("search", canPersonalize(s) && viewed.ids.length > 0);
+  const personalize = canPersonalize(s) && search.b;
   const liked = personalize ? viewed.ids : [];
   const [categories, result] = await Promise.all([getCategories(), searchProducts({ ...s, liked })]);
   const products = result?.products ?? [];
@@ -27,14 +30,19 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const active = activeFilters(s);
   const filtered = isFiltered(s);
   const top = !s.q && !s.category && !s.page && !filtered;
+  // 見た商品がない人には、棚の順を変えても、ほとんど同じに見える。
+  const home = top ? await experimentOn("home", viewed.ids.length > 0) : undefined;
   const images = products.flatMap((p) => p.imageUrl || []);
 
   return (
     <>
       {top && <Hero images={images} />}
-      {top && <FeatureShelf />}
+      {home && <RecordExperiment experiment={home.experiment} />}
+      {products.length > 1 && <RecordExperiment experiment={search.experiment} />}
+      {home && !home.b && <FeatureShelf />}
       {top && <ViewedShelf />}
       {top && <ForYouShelf />}
+      {home?.b && <FeatureShelf />}
       {top && (await viewedIds()).length > 0 && <PopularShelf />}
       <div className="head">
         <div>

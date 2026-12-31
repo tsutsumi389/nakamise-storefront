@@ -1,6 +1,7 @@
 import "server-only";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-node";
+import { ExperimentService } from "@nakamise/contracts/analytics/v1/experiment_service";
 import { CatalogService } from "@nakamise/contracts/catalog/v1/catalog_service";
 import { FeatureService } from "@nakamise/contracts/catalog/v1/feature_service";
 import { InventoryService } from "@nakamise/contracts/inventory/v1/inventory_service";
@@ -28,6 +29,7 @@ function clients() {
   return {
     catalog: createClient(CatalogService, transport),
     features: createClient(FeatureService, transport),
+    experiments: createClient(ExperimentService, transport),
     search: createClient(SearchService, transport),
     support: createClient(SupportService, transport),
     promotion: createClient(PromotionService, transport),
