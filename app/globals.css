@@ -154,6 +154,16 @@ section { margin-top: var(--section); }
 .wall div:nth-child(2) { transform: translateY(-14%); }
 .wall .image { border-radius: 20px; }
 
+/* 探した言葉に合う特集と店舗 */
+.places { list-style: none; margin: 0 0 var(--gap-l); padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.places li { max-width: 100%; }
+.places a { display: flex; align-items: center; gap: 12px; height: 100%; min-height: 64px; padding: 8px 20px 8px 8px; border-radius: var(--round-m); background: var(--soft); text-decoration: none; }
+.places a:not(:has(.image)) { padding-left: 20px; }
+.places a:hover { background: var(--line); }
+.places .image { flex: none; width: 56px; height: 56px; border-radius: var(--round-s); }
+.places span { display: grid; min-width: 0; }
+.places small { color: var(--mute); font-size: var(--text-s); }
+
 /* 特集 */
 .features-top { margin-top: clamp(40px, 5vw, 64px); }
 .features-top + .head { margin-top: var(--section); }

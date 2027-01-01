@@ -1,7 +1,7 @@
 "use client";
 
 import Form from "next/form";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { type Choice, moved } from "@/lib/suggest-list";
 import { SearchIcon } from "./icons";
@@ -10,8 +10,10 @@ import { ProductImage } from "./product-image";
 /** 上の帯の検索欄。探した言葉を残し、言い直せるようにする。 */
 export function SearchBox() {
   const params = useSearchParams();
+  // 店舗のページの q は、その店舗の中だけを探す言葉なので、ここには出さない。
+  const q = (usePathname() === "/" && params.get("q")) || "";
   // 画面が変わったら、候補を閉じて、入力も新しい条件に揃える。
-  return <SearchBoxView q={params.get("q") ?? ""} key={params.toString()} />;
+  return <SearchBoxView q={q} key={params.toString()} />;
 }
 
 const kinds = { query: "言葉", category: "カテゴリ", shop: "店舗", product: "商品" };
