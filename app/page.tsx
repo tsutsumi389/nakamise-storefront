@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FeatureShelf } from "@/components/features";
 import { Filters } from "@/components/filters";
+import { FoundPlaces } from "@/components/found-places";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
 import { RecordExperiment } from "@/components/record-experiment";
@@ -60,6 +61,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           ))}
         </nav>
       </div>
+      {s.q && !s.page && <FoundPlaces q={s.q} />}
       <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} active={active.map((a) => ({ text: a.text, href: href(a.without) }))} clear={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} />
       {products.length > 0 ? (
         <ProductGrid products={products} />

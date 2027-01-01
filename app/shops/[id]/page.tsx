@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ShopProfile } from "@nakamise/contracts/seller/v1/seller_service";
 import type { CSSProperties, ReactNode } from "react";
+import { SearchIcon } from "@/components/icons";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopCover, ShopStories } from "@/components/shop-page";
 import { getShop, listProducts, searchProducts } from "@/lib/api";
 import { lookOf, shownSections } from "@/lib/shop-design";
-import { closedLabel, regionalFees, shippingLabel, todayInJapan, yen } from "@/lib/format";
+import { closedLabel, regionalFees, listHref, shippingLabel, todayInJapan, yen } from "@/lib/format";
 
 export async function generateMetadata({ params }: PageProps<"/shops/[id]">): Promise<Metadata> {
   const shop = await getShop((await params).id);
@@ -17,7 +19,9 @@ export async function generateMetadata({ params }: PageProps<"/shops/[id]">): Pr
 
 export default async function ShopPage({ params, searchParams }: PageProps<"/shops/[id]">) {
   const { id } = await params;
-  const page = (await searchParams).page;
+  const { page, q: query } = await searchParams;
+  // この店舗の中だけを探す言葉。
+  const q = typeof query === "string" ? query.trim().slice(0, 100) : "";
   const shop = await getShop(id);
   if (!shop?.profile) notFound();
   // 休止中は、店舗が書いた文と写真を出さない。運営が、問題のある店舗を休止させるため。
@@ -34,30 +38,60 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
   const closed = schedule && closedLabel(schedule, todayInJapan());
   const look = lookOf(design);
   const first = typeof page !== "string";
-  // 続きのページでは、読み物を繰り返さない。
-  const sections = first ? design?.sections ?? [] : [];
+  // 続きのページと、探しているときは、読み物を出さない。
+  const top = first && !q;
+  const sections = top ? design?.sections ?? [] : [];
   const [result, picked] = await Promise.all([
-    searchProducts({ shopId: id, page: first ? undefined : page }),
+    searchProducts({ q: q || undefined, shopId: id, page: first ? undefined : page }),
     listProducts([...new Set(sections.flatMap((s) => s.productIds))]),
   ]);
   const products = result?.products ?? [];
   const stories = shownSections(sections, picked.filter((p) => p.shopId === id));
+  const suggested = result?.suggestedQuery;
+  const similar = result?.similarProducts ?? [];
+  const inShop = (params: Record<string, string | undefined>) => `/shops/${id}${listHref(params).slice(1)}`;
   const photos = [...new Set(products.flatMap((p) => p.imageUrl || []))].slice(0, 3);
 
   return (
     <div className="shop-page" data-font={look.font} style={look.colors as CSSProperties}>
-      <ShopCover shop={shop} look={look} photos={photos} />
-      {first && design?.announcement && <p className="shop-news"><b>お知らせ</b><span className="text">{design.announcement}</span></p>}
+      {/* 探しているときは、結果がすぐ見えるように、店舗の名前だけにする。 */}
+      {q ? <div className="head"><h1><Link href={`/shops/${id}`}>{profile.name}</Link></h1></div> : <ShopCover shop={shop} look={look} photos={photos} />}
+      {top && design?.announcement && <p className="shop-news"><b>お知らせ</b><span className="text">{design.announcement}</span></p>}
       <ShopStories sections={stories} />
-      {stories.length > 0 && <div className="head all-products"><h2>すべての商品</h2></div>}
+      <div className={stories.length > 0 ? "head all-products" : "head"}>
+        <div>
+          <h2>{q ? `「${q}」の検索結果` : "すべての商品"}</h2>
+          {q && result && <p className="sub" role="status">{String(result.total)}件<Link className="link" href={`/shops/${id}`}>すべての商品に戻る</Link></p>}
+        </div>
+        {(q || products.length > 0) && (
+          <Form action={`/shops/${id}`} role="search" aria-label="この店舗の商品" className="search" key={q}>
+            <input name="q" type="search" maxLength={100} aria-label="この店舗の中で探す" placeholder="この店舗の中で探す" autoComplete="off" defaultValue={q} />
+            <button type="submit" aria-label="この店舗の中で探す"><SearchIcon /></button>
+          </Form>
+        )}
+      </div>
       {products.length > 0 ? (
         <ProductGrid products={products} showShop={false} large={look.large} />
+      ) : q ? (
+        <>
+          <div className="empty short">
+            <h2>この店舗には、合う商品が見つかりませんでした</h2>
+            {suggested && <p className="suggested">もしかして：<Link href={inShop({ q: suggested })}>{suggested}</Link></p>}
+            <div className="choices"><Link className="button quiet" href={listHref({ q })}>すべての店舗から探す</Link></div>
+          </div>
+          {similar.length > 0 && (
+            <section className="similar">
+              <div className="head"><h2>{suggested ? `「${suggested}」の商品` : "一部の言葉に合う商品"}</h2></div>
+              <ProductGrid products={similar} showShop={false} large={look.large} />
+            </section>
+          )}
+        </>
       ) : (
         <div className="empty"><p>販売中の商品はありません。</p></div>
       )}
       {result?.nextPageToken && (
         <nav className="pages" aria-label="ページ">
-          <Link className="button" href={`/shops/${id}?page=${result.nextPageToken}`}>次のページ</Link>
+          <Link className="button" href={inShop({ q, page: result.nextPageToken })}>次のページ</Link>
         </nav>
       )}
       <Seller profile={profile}>
