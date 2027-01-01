@@ -21,6 +21,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const liked = personalize ? viewed.ids : [];
   const [categories, result] = await Promise.all([getCategories(), searchProducts({ ...s, liked })]);
   const products = result?.products ?? [];
+  // 合う商品が1つもないときに、代わりに見せるもの。
+  const suggested = result?.suggestedQuery;
+  const similar = result?.similarProducts ?? [];
   const counts = new Map(result?.categories.map((c) => [c.categoryId, c.count]));
   const current = categories.find((c) => c.id === s.category)?.name;
   const heading = s.q ? `「${s.q}」の検索結果` : (current ?? "すべての商品");
@@ -63,6 +66,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       ) : (
         <div className="empty">
           <h2>合う商品が見つかりませんでした</h2>
+          {suggested && <p className="suggested">もしかして：<Link href={href({ q: suggested, category: undefined })}>{suggested}</Link></p>}
           <p>{active.length > 0 ? "絞り込みの条件を外すと、見つかるかもしれません。" : "言葉を短くするか、別の言い方で探してください。"}</p>
           <div className="choices">
             {active.length > 0 && <Link href={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} className="button">条件をすべて外す</Link>}
@@ -74,6 +78,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </nav>
           )}
         </div>
+      )}
+      {products.length === 0 && similar.length > 0 && (
+        <section className="similar">
+          <div className="head"><h2>{suggested ? `「${suggested}」の商品` : "一部の言葉に合う商品"}</h2></div>
+          <ProductGrid products={similar} />
+        </section>
       )}
       {products.length === 0 && <ForYouShelf />}
       {(s.page || result?.nextPageToken) && (

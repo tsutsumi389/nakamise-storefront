@@ -40,6 +40,9 @@ section { margin-top: var(--section); }
 .button.small { min-height: 44px; padding-inline: 20px; font-size: var(--text-s); }
 .empty { display: grid; justify-items: center; gap: var(--gap-m); padding: clamp(48px, 9vw, 112px) var(--gap-l); background: var(--soft); border-radius: var(--round-l); text-align: center; }
 .empty p { margin: 0; max-width: 34em; color: var(--mute); }
+.empty .suggested { color: var(--ink); font-size: var(--text-l); }
+.suggested a { font-weight: 700; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.similar { margin-top: var(--section); }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .empty .button.quiet { background: var(--ground); }
 .notice { margin: 0 0 var(--gap-l); padding: 14px 20px; border-radius: var(--round-m); background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; }

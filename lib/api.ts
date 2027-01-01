@@ -63,7 +63,9 @@ export async function searchProducts(q: SearchQuery & { shopId?: string; pageSiz
     query: q.q, categoryId: q.category, shopId: q.shopId, sort: q.sort, minPriceYen: q.min, maxPriceYen: q.max, inStockOnly: q.stock, minRatingX10: q.rating,
     pageToken: q.page, pageSize: q.pageSize ?? 24, likedProductIds: q.liked,
   }));
-  return res && { ...res, products: await withShownImages(res.products) };
+  if (!res) return undefined;
+  const [products, similarProducts] = await Promise.all([withShownImages(res.products), withShownImages(res.similarProducts)]);
+  return { ...res, products, similarProducts };
 }
 
 /** 本文ではない部分のための取得。失敗しても画面全体は止めず、空にする。 */
