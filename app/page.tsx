@@ -64,15 +64,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {products.length > 0 ? (
         <ProductGrid products={products} />
       ) : (
-        <div className="empty">
+        <div className={similar.length > 0 ? "empty short" : "empty"}>
           <h2>合う商品が見つかりませんでした</h2>
           {suggested && <p className="suggested">もしかして：<Link href={href({ q: suggested, category: undefined })}>{suggested}</Link></p>}
-          <p>{active.length > 0 ? "絞り込みの条件を外すと、見つかるかもしれません。" : "言葉を短くするか、別の言い方で探してください。"}</p>
-          <div className="choices">
+          {!suggested && <p>{active.length > 0 ? "絞り込みの条件を外すと、見つかるかもしれません。" : "言葉を短くするか、別の言い方で探してください。"}</p>}
+          {similar.length === 0 && <div className="choices">
             {active.length > 0 && <Link href={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} className="button">条件をすべて外す</Link>}
             <Link href="/" className={active.length > 0 ? "button quiet" : "button"}>すべての商品を見る</Link>
-          </div>
-          {categories.length > 0 && (
+          </div>}
+          {similar.length === 0 && categories.length > 0 && (
             <nav className="choices" aria-label="カテゴリから探す">
               {categories.map((c) => <Link key={c.id} href={listHref({ category: c.id })} className="button quiet">{c.name}</Link>)}
             </nav>

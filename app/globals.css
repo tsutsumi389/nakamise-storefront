@@ -42,7 +42,8 @@ section { margin-top: var(--section); }
 .empty p { margin: 0; max-width: 34em; color: var(--mute); }
 .empty .suggested { color: var(--ink); font-size: var(--text-l); }
 .suggested a { font-weight: 700; text-underline-offset: 4px; overflow-wrap: anywhere; }
-.similar { margin-top: var(--section); }
+.empty.short { padding-block: var(--gap-l); }
+.similar { margin-top: var(--gap-xl); }
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .empty .button.quiet { background: var(--ground); }
 .notice { margin: 0 0 var(--gap-l); padding: 14px 20px; border-radius: var(--round-m); background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; }
