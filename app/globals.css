@@ -110,6 +110,14 @@ section { margin-top: var(--section); }
   border: 0; border-radius: 50%; background: var(--ink); color: var(--ground); cursor: pointer;
 }
 .search button:hover { background: var(--brand); }
+.choices-list { list-style: none; position: absolute; z-index: 4; inset: 56px 0 auto; margin: 0; padding: 8px; max-height: min(70vh, 560px); overflow-y: auto; border-radius: var(--round-m); background: var(--ground); box-shadow: 0 0 0 1px var(--line), var(--lift); }
+.choices-list li { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 12px; border-radius: var(--round-s); cursor: pointer; }
+.choices-list li:hover, .choices-list [aria-selected="true"] { background: var(--soft); }
+.choices-list svg { flex: none; color: var(--mute); }
+.choices-list .image { flex: none; width: 44px; height: 44px; border-radius: var(--round-s); object-fit: cover; font-size: var(--text-m); }
+.choices-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choices-list .price { flex: none; font-size: var(--text-s); font-weight: 700; }
+.choices-list .tag { flex: none; padding: 2px 8px; border-radius: var(--round-full); background: var(--soft); color: var(--mute); font-size: var(--text-s); }
 @media (min-width: 720px) { .bar { position: sticky; top: 0; z-index: 2; } }
 
 .mine { display: flex; align-items: center; gap: 4px; }
