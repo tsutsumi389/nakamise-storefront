@@ -68,6 +68,12 @@ export async function searchProducts(q: SearchQuery & { shopId?: string; pageSiz
   return { ...res, products, similarProducts };
 }
 
+/** 検索欄に入力している途中の候補。 */
+export async function suggest(query: string) {
+  const r = await api().search.suggestSearch({ query });
+  return { ...r, products: await withShownImages(r.products) };
+}
+
 /** 本文ではない部分のための取得。失敗しても画面全体は止めず、空にする。 */
 export async function optional<T>(p: Promise<T>, empty: T): Promise<T> {
   try {
