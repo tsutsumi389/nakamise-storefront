@@ -6,11 +6,12 @@ import { notFound } from "next/navigation";
 import { LoginGate } from "@/components/login-gate";
 import { MarkRead, SendForm } from "@/components/message-forms";
 import { dateLabel } from "@/lib/order-text";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 import { getThread } from "@/lib/support";
 import { senderLabel, threadStatusLabel, topicLabel } from "@/lib/thread-text";
 
-export const metadata: Metadata = { title: "メッセージ" };
+export const metadata: Metadata = { title: "メッセージ", ...unlisted };
 
 export default async function ThreadPage({ params }: PageProps<"/messages/[id]">) {
   const { id } = await params;

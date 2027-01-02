@@ -3,9 +3,10 @@ import Link from "next/link";
 import { clearViewed } from "@/app/actions";
 import { ProductGrid } from "@/components/product-grid";
 import { ForYouShelf } from "@/components/suggestions";
+import { unlisted } from "@/lib/seo";
 import { listViewed } from "@/lib/viewed";
 
-export const metadata: Metadata = { title: "最近見た商品" };
+export const metadata: Metadata = { title: "最近見た商品", ...unlisted };
 
 export default async function ViewedPage() {
   const products = await listViewed();

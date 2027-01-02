@@ -5,9 +5,10 @@ import { AddressActions } from "@/components/address-actions";
 import { AddressText } from "@/components/address-text";
 import { LoginGate } from "@/components/login-gate";
 import { listAddresses } from "@/lib/addresses";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "届け先" };
+export const metadata: Metadata = { title: "届け先", ...unlisted };
 
 export default async function AddressesPage() {
   if (!(await getMember())) return <LoginGate title="ログインして届け先を見る" next="/addresses" />;

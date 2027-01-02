@@ -1,18 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FeatureShelf } from "@/components/features";
 import { Filters } from "@/components/filters";
 import { FoundPlaces } from "@/components/found-places";
 import { Hero } from "@/components/hero";
+import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
 import { RecordExperiment } from "@/components/record-experiment";
 import { RecordSearch } from "@/components/record-search";
 import { ShopList } from "@/components/shop-list";
 import { ForYouShelf, PopularShelf, ViewedShelf } from "@/components/suggestions";
 import { getCategories, searchProducts } from "@/lib/api";
+import { env } from "@/lib/env";
 import { experimentOn } from "@/lib/experiments";
 import { listHref } from "@/lib/format";
+import { mall } from "@/lib/json-ld";
+import { listedPage } from "@/lib/listed";
+import { listPath, titleOf, unlisted } from "@/lib/seo";
 import { viewedAsOf, viewedIds } from "@/lib/viewed";
 import { activeFilters, canPersonalize, gifts, isFiltered, isNewSearch, noFilters, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
+
+export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
+  const s = readSearch(await searchParams);
+  const path = listPath(s);
+  const category = s.category ? (await getCategories()).find((c) => c.id === s.category)?.name : undefined;
+  if (!path || (s.category && !category)) return { title: { absolute: titleOf(s.q ? `「${s.q}」の検索結果` : category) }, ...unlisted };
+  return listedPage({ path, title: category, description: category ? `${category}の商品を、いろいろな店からまとめて選べます。` : "いろいろな店の品物を、ひとつの場所で見比べて、まとめて注文できるモールです。" });
+}
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const s = readSearch(await searchParams);
@@ -41,6 +55,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <>
+      {top && <JsonLd data={mall(env("PUBLIC_URL"))} />}
+      {products.length === 0 && listPath(s) && <meta name="robots" content="noindex" />}
       {top && <Hero images={images} />}
       {home && <RecordExperiment experiment={home.experiment} />}
       {products.length > 1 && <RecordExperiment experiment={search.experiment} />}

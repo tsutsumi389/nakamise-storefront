@@ -14,9 +14,10 @@ import { conditionLabel, couponIssueLabel, discountLabel } from "@/lib/coupon-te
 import { dateOnlyLabel, points as pointsLabel, yen } from "@/lib/format";
 import { writeLines } from "@/lib/checkout";
 import { getCart } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "注文手続き" };
+export const metadata: Metadata = { title: "注文手続き", ...unlisted };
 
 export default async function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
   const params = await searchParams;

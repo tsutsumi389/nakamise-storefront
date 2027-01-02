@@ -21,10 +21,11 @@ import { Steps } from "@/components/steps";
 import { dateOnlyLabel, points, yen } from "@/lib/format";
 import { chargedYen, dateLabel, failureLabel, isPending, refundLabel, returnItems, returnLabel, sellerOrderLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 import { listMyReviews } from "@/lib/support";
 
-export const metadata: Metadata = { title: "注文の内容" };
+export const metadata: Metadata = { title: "注文の内容", ...unlisted };
 
 export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   const { id } = await params;

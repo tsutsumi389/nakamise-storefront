@@ -5,16 +5,28 @@ import { notFound } from "next/navigation";
 import type { ShopProfile } from "@nakamise/contracts/seller/v1/seller_service";
 import type { CSSProperties, ReactNode } from "react";
 import { SearchIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
 import { ShopCover, ShopStories } from "@/components/shop-page";
 import { getShop, listProducts, searchProducts } from "@/lib/api";
+import { env } from "@/lib/env";
+import { shopLd } from "@/lib/json-ld";
+import { listedPage } from "@/lib/listed";
+import { summaryOf, unlisted } from "@/lib/seo";
 import { lookOf, shownSections } from "@/lib/shop-design";
 import { closedLabel, regionalFees, listHref, shippingLabel, todayInJapan, yen } from "@/lib/format";
 
-export async function generateMetadata({ params }: PageProps<"/shops/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/shops/[id]">): Promise<Metadata> {
+  const { page, q } = await searchParams;
   const shop = await getShop((await params).id);
-  if (!shop?.acceptingOrders) return { title: shop?.profile?.name };
-  return { title: shop?.profile?.name, description: (shop.profile?.description || shop.design?.tagline)?.slice(0, 120) };
+  const title = shop?.profile?.name;
+  // 休止中の店舗と、店舗の中を探した結果は、検索エンジンに出さない。
+  if (!shop?.acceptingOrders || (typeof q === "string" && q.trim())) return { title, ...unlisted };
+  const { profile, design } = shop;
+  return listedPage({
+    path: `/shops/${shop.id}${listHref({ page: typeof page === "string" ? page : undefined }).slice(1)}`, title,
+    description: summaryOf(profile?.description || design?.tagline), images: [design?.coverImageUrl, design?.logoUrl].filter((u) => !!u) as string[],
+  });
 }
 
 export default async function ShopPage({ params, searchParams }: PageProps<"/shops/[id]">) {
@@ -54,6 +66,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/sho
 
   return (
     <div className="shop-page" data-font={look.font} style={look.colors as CSSProperties}>
+      {top && <JsonLd data={shopLd(env("PUBLIC_URL"), shop)} />}
       {/* 探しているときは、結果がすぐ見えるように、店舗の名前だけにする。 */}
       {q ? <div className="head"><h1><Link href={`/shops/${id}`}>{profile.name}</Link></h1></div> : <ShopCover shop={shop} look={look} photos={photos} />}
       {top && design?.announcement && <p className="shop-news"><b>お知らせ</b><span className="text">{design.announcement}</span></p>}

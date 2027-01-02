@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { LoginGate } from "@/components/login-gate";
 import { ReportForm } from "@/components/report-form";
 import { getProduct } from "@/lib/api";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "問題のある商品を知らせる" };
+export const metadata: Metadata = { title: "問題のある商品を知らせる", ...unlisted };
 
 export default async function ReportPage({ params }: PageProps<"/products/[id]/report">) {
   const { id } = await params;

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AddToCart } from "@/components/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
 import { TruckIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductImage } from "@/components/product-image";
 import { RecordView } from "@/components/record-view";
@@ -13,19 +14,29 @@ import { Stars } from "@/components/stars";
 import { ShopLogo } from "@/components/shop-page";
 import { ViewedShelf } from "@/components/suggestions";
 import { getAvailability, getCategories, getProduct, getShop, listRelated, listReviews, searchProducts } from "@/lib/api";
+import { env } from "@/lib/env";
 import { isFavorite } from "@/lib/favorites";
 import { dateOnlyLabel, listHref, priceRange, shippingLabel, stockLabel, stockLevel, yen } from "@/lib/format";
 import { shownPhotos } from "@/lib/image-tests";
+import { breadcrumbs, productLd } from "@/lib/json-ld";
+import { listedPage } from "@/lib/listed";
 import { optionFields } from "@/lib/options";
+import { summaryOf } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
 export async function generateMetadata({ params }: PageProps<"/products/[id]">): Promise<Metadata> {
   const product = await getProduct((await params).id);
-  return { title: product?.content?.name, description: product?.content?.description.slice(0, 120) };
+  if (!product?.content) return {};
+  const { name, description, imageUrls } = product.content;
+  const shop = description ? undefined : await getShop(product.shopId);
+  return listedPage({
+    path: `/products/${product.id}`, title: name, images: imageUrls,
+    description: summaryOf(description) ?? (shop?.profile && `${shop.profile.name}の「${name}」です。`),
+  });
 }
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/products/[id]">) {
-  const [{ id }, { reviews: page }] = await Promise.all([params, searchParams]);
+  const [{ id }, { reviews: page, sku }] = await Promise.all([params, searchParams]);
   const product = await getProduct(id);
   if (!product?.content) notFound();
   const { content, skus } = product;
@@ -45,8 +56,12 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const photos = await shownPhotos(id, content.imageUrls);
   const soldOut = skus.every((s) => stockLevel(stock.get(s.id)) === "none");
 
+  const site = env("PUBLIC_URL");
+
   return (
     <>
+      <JsonLd data={productLd({ site, product, shop, stock, rating: reviews })} />
+      <JsonLd data={breadcrumbs(site, [{ name: "すべての商品", href: "/" }, ...(category ? [{ name: category.name, href: listHref({ category: category.id }) }] : []), { name: content.name, href: `/products/${id}` }])} />
       <RecordView product={id} />
       <nav className="crumbs" aria-label="いまの場所">
         <Link href="/">すべての商品</Link>
@@ -66,7 +81,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
             {reviews && reviews.count > 0n && <a href="#reviews" className="rating"><Stars ratingX10={reviews.ratingX10} count={reviews.count} /></a>}
             <p className="big price">{priceRange(skus.map((s) => s.priceYen))}<small>（税込み）</small></p>
           </div>
-          <AddToCart product={id}
+          <AddToCart product={id} chosen={typeof sku === "string" ? sku : undefined}
             skus={skus.map((s) => ({
               id: s.id, name: s.name || (skus.length > 1 ? content.name : ""), price: yen(s.priceYen), stock: stockLabel(stock.get(s.id)), level: stockLevel(stock.get(s.id)),
             }))}
