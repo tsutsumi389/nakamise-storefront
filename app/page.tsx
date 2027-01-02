@@ -5,13 +5,14 @@ import { FoundPlaces } from "@/components/found-places";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
 import { RecordExperiment } from "@/components/record-experiment";
+import { RecordSearch } from "@/components/record-search";
 import { ShopList } from "@/components/shop-list";
 import { ForYouShelf, PopularShelf, ViewedShelf } from "@/components/suggestions";
 import { getCategories, searchProducts } from "@/lib/api";
 import { experimentOn } from "@/lib/experiments";
 import { listHref } from "@/lib/format";
 import { viewedAsOf, viewedIds } from "@/lib/viewed";
-import { activeFilters, canPersonalize, isFiltered, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
+import { activeFilters, canPersonalize, gifts, isFiltered, isNewSearch, noFilters, readSearch, type SearchQuery, searchParams as toParams, sorts } from "@/lib/search";
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const s = readSearch(await searchParams);
@@ -61,8 +62,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           ))}
         </nav>
       </div>
+      {s.q && result && isNewSearch(s) && <RecordSearch q={s.q} />}
       {s.q && !s.page && <FoundPlaces q={s.q} />}
-      <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} active={active.map((a) => ({ text: a.text, href: href(a.without) }))} clear={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} />
+      <Filters value={toParams({ ...s, page: undefined })} sorts={sorts.map(({ key, text }) => ({ key, text }))} gifts={gifts.map(({ key, text }) => ({ key, text }))} active={active.map((a) => ({ text: a.text, href: href(a.without) }))} clear={href(noFilters)} />
       {products.length > 0 ? (
         <ProductGrid products={products} />
       ) : (
@@ -71,7 +73,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           {suggested && <p className="suggested">もしかして：<Link href={href({ q: suggested, category: undefined })}>{suggested}</Link></p>}
           {!suggested && <p>{active.length > 0 ? "絞り込みの条件を外すと、見つかるかもしれません。" : "言葉を短くするか、別の言い方で探してください。"}</p>}
           {similar.length === 0 && <div className="choices">
-            {active.length > 0 && <Link href={href({ min: undefined, max: undefined, rating: undefined, stock: undefined })} className="button">条件をすべて外す</Link>}
+            {active.length > 0 && <Link href={href(noFilters)} className="button">条件をすべて外す</Link>}
             <Link href="/" className={active.length > 0 ? "button quiet" : "button"}>すべての商品を見る</Link>
           </div>}
           {similar.length === 0 && categories.length > 0 && (

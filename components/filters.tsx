@@ -3,11 +3,11 @@
 import Form from "next/form";
 import Link from "next/link";
 
-export type FilterValues = { q?: string; category?: string; sort?: string; min?: string; max?: string; stock?: string; rating?: string };
-type Props = { value: FilterValues; sorts: { key: string; text: string }[]; active: { text: string; href: string }[]; clear?: string };
+export type FilterValues = { q?: string; category?: string; sort?: string; min?: string; max?: string; stock?: string; rating?: string; engraving?: string; noshi?: string };
+type Props = { value: FilterValues; sorts: { key: string; text: string }[]; gifts: { key: "engraving" | "noshi"; text: string }[]; active: { text: string; href: string }[]; clear?: string };
 
 /** 絞り込みと並べ替え。並べ替えは、選ぶとすぐに反映する。 */
-export function Filters({ value, sorts, active, clear }: Props) {
+export function Filters({ value, sorts, gifts, active, clear }: Props) {
   return (
     <Form action="/" className="filters" key={JSON.stringify(value)}>
       {value.q && <input type="hidden" name="q" value={value.q} />}
@@ -34,6 +34,12 @@ export function Filters({ value, sorts, active, clear }: Props) {
             </select>
           </div>
           <label className="check"><input type="checkbox" name="stock" value="1" defaultChecked={value.stock === "1"} />在庫があるものだけ</label>
+          <fieldset className="plain">
+            <legend>贈り物</legend>
+            <span className="row">
+              {gifts.map((g) => <label key={g.key} className="check"><input type="checkbox" name={g.key} value="1" defaultChecked={value[g.key] === "1"} />{g.text}</label>)}
+            </span>
+          </fieldset>
           <div className="row">
             <button type="submit" className="button">この条件で探す</button>
           </div>

@@ -14,7 +14,7 @@ import { cache } from "react";
 import { env } from "./env";
 import { browsing, guestTokens } from "./identity";
 import { withShownImages } from "./image-tests";
-import type { SearchQuery } from "./search";
+import { giftServices, type SearchQuery } from "./search";
 
 const authenticate: Interceptor = (next) => async (req) => {
   req.header.set("Authorization", `Bearer ${(await guestTokens.get(browsing)).token}`);
@@ -61,7 +61,7 @@ export const getCategories = cache(async () => (await api().catalog.listCategori
 export async function searchProducts(q: SearchQuery & { shopId?: string; pageSize?: number; liked?: string[] }) {
   const res = await orUndefined(api().search.searchProducts({
     query: q.q, categoryId: q.category, shopId: q.shopId, sort: q.sort, minPriceYen: q.min, maxPriceYen: q.max, inStockOnly: q.stock, minRatingX10: q.rating,
-    pageToken: q.page, pageSize: q.pageSize ?? 24, likedProductIds: q.liked,
+    pageToken: q.page, pageSize: q.pageSize ?? 24, likedProductIds: q.liked, giftServices: giftServices(q),
   }));
   if (!res) return undefined;
   const [products, similarProducts] = await Promise.all([withShownImages(res.products), withShownImages(res.similarProducts)]);
