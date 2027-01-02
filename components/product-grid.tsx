@@ -1,7 +1,9 @@
 import type { ProductHit } from "@nakamise/contracts/search/v1/search_service";
 import Link from "next/link";
+import { favoriteIds } from "@/lib/favorites";
 import { yen } from "@/lib/format";
 import { imageTrials } from "@/lib/image-tests";
+import { FavoriteHeart } from "./favorite-button";
 import { ProductImage } from "./product-image";
 import { RecordImage } from "./record-image";
 import { Stars } from "./stars";
@@ -9,7 +11,8 @@ import { Stars } from "./stars";
 type Props = { products: ProductHit[]; showShop?: boolean; /** 大きな写真で、少ない列に並べる。 */ large?: boolean; /** 商品のIDごとの、勧める理由。 */ comments?: Map<string, string> };
 
 export async function ProductGrid({ products, showShop = true, large, comments }: Props) {
-  const tests = new Map((await imageTrials()).map((t) => [t.productId, t.visit.experimentId]));
+  const [trials, favorites] = await Promise.all([imageTrials(), favoriteIds()]);
+  const tests = new Map(trials.map((t) => [t.productId, t.visit.experimentId]));
   return (
     <ul className={large ? "grid large" : "grid"}>
       {products.map((p, i) => (
@@ -23,6 +26,7 @@ export async function ProductGrid({ products, showShop = true, large, comments }
             {p.reviewCount > 0n && <Stars ratingX10={p.ratingX10} count={p.reviewCount} />}
             {comments?.get(p.productId) && <span className="comment">{comments.get(p.productId)}</span>}
           </Link>
+          <FavoriteHeart product={p.productId} name={p.name} on={favorites?.has(p.productId) ?? false} member={favorites !== undefined} />
         </li>
       ))}
     </ul>

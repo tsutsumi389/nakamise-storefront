@@ -119,6 +119,13 @@ section { margin-top: var(--section); }
 .choices-list .price { flex: none; font-size: var(--text-s); font-weight: 700; }
 .choices-list .tag { flex: none; padding: 2px 8px; border-radius: var(--round-full); background: var(--soft); color: var(--mute); font-size: var(--text-s); }
 @media (min-width: 720px) { .bar { position: sticky; top: 0; z-index: 2; } }
+/* 帯が高くならないよう、こちらは画面と一緒に流す。注文の途中では、ほかへの入口を出さない。 */
+.ways { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px calc(var(--gutter) - 12px) 0; }
+.ways a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 12px; border-radius: var(--round-s); font-size: var(--text-s); font-weight: 700; text-decoration: none; }
+.ways a:hover { background: var(--soft); }
+.ways:not(:empty) + main { padding-top: var(--gap-s); }
+body:has(.steps) .ways { display: none; }
+body:has(.steps) main { padding-top: var(--gap-l); }
 
 .mine { display: flex; align-items: center; gap: 4px; }
 .mine > a, .mine button { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-s); font-weight: 700; text-decoration: none; }
@@ -139,16 +146,18 @@ section { margin-top: var(--section); }
 .caption { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
 .count { position: absolute; top: 0; right: 8px; min-width: 20px; padding-inline: 5px; border-radius: var(--round-full); background: var(--brand); color: var(--on-brand); font-size: 0.75rem; line-height: 20px; text-align: center; }
 
-/* トップの大きな絵 */
+/* トップの絵。商品が早く見えるよう、低くする。 */
 .hero {
   display: grid; grid-template: minmax(0, 1fr) / 1fr 1.15fr; align-items: center;
-  height: clamp(380px, 38vw, 500px);
+  height: 220px;
   border-radius: var(--round-l); overflow: hidden;
-  background: var(--brand); color: var(--on-brand);
+  background: var(--brand); color: var(--on-brand); text-decoration: none;
 }
-.hero > div:first-child { padding: clamp(24px, 4.5vw, 64px); padding-right: 0; }
-.hero h1 { font-size: var(--text-2xl); line-height: 1.25; }
-.hero p { margin: 20px 0 0; max-width: 26em; }
+.hero > div:first-child { padding: 0 0 0 clamp(20px, 4vw, 48px); }
+.hero h1 { font-size: var(--text-xl); line-height: 1.35; }
+.hero p { margin: 4px 0 0; }
+.onward { display: inline-flex; align-items: center; min-height: 40px; margin-top: 14px; padding-inline: 22px; border-radius: var(--round-full); background: var(--ground); color: var(--ink); font-size: var(--text-s); font-weight: 700; }
+.hero:hover .onward { text-decoration: underline; }
 .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 112%; margin-left: 6%; transform: rotate(-9deg); }
 .wall div { display: grid; gap: 16px; align-content: center; }
 .wall div:nth-child(2) { transform: translateY(-14%); }
@@ -165,13 +174,22 @@ section { margin-top: var(--section); }
 .places small { color: var(--mute); font-size: var(--text-s); }
 
 /* 特集 */
-.features-top { margin-top: clamp(40px, 5vw, 64px); }
-.features-top + .head { margin-top: var(--section); }
+.features-top { margin-top: clamp(24px, 3vw, 40px); }
+.features-top .head, .features-top + .head { margin-bottom: var(--gap-m); }
+.features-top + .head { margin-top: clamp(32px, 4vw, 48px); }
 .features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(12px, 1.8vw, 24px); }
 .features:has(> :only-child) { max-width: 640px; }
 .features a { display: flex; flex-direction: column; height: 100%; border-radius: var(--round-l); overflow: hidden; background: var(--soft); text-decoration: none; transition: box-shadow var(--ease); }
 .features a:hover { box-shadow: var(--lift); }
 .features a:hover strong { text-decoration: underline; }
+.features.low { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 400px); justify-content: start; max-width: none; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); scroll-padding-inline: var(--gutter); }
+.low li { scroll-snap-align: start; }
+.low a { flex-direction: row; border-radius: var(--round-m); }
+.low .feature-images { flex: none; width: 128px; min-height: 104px; aspect-ratio: auto; }
+.low .feature-images .image { height: 0; min-height: 100%; }
+.low .feature-text { align-content: center; gap: 2px; padding: 8px 16px; }
+.low .feature-text strong { font-size: var(--text-m); }
+.low .feature-text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.5; }
 .feature-images { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 4px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--soft); }
 .feature-images .image { height: 100%; aspect-ratio: auto; }
 .feature-text { display: grid; gap: 4px; padding: 20px 24px 24px; }
@@ -179,6 +197,7 @@ section { margin-top: var(--section); }
 .feature-text span, .feature-text small { color: var(--mute); font-size: var(--text-s); }
 .feature-cover .feature-images { border-radius: var(--round-m); }
 .feature-part { scroll-margin-top: 104px; }
+#products { scroll-margin-top: var(--gap-m); }
 .chips + .feature-part { margin-top: var(--gap-xl); }
 .feature-part .text { margin-top: 8px; }
 .feature-part .grid { margin-top: var(--gap-l); }
@@ -196,7 +215,7 @@ section { margin-top: var(--section); }
 .chips a[aria-current] { background: var(--ink); color: var(--ground); font-weight: 700; }
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-m) var(--gap-l); margin-bottom: var(--gap-l); }
 .head h2 { font-size: var(--text-xl); }
-.hero + .head { margin-top: clamp(40px, 5vw, 64px); }
+.hero + .head { margin-top: clamp(24px, 3vw, 40px); }
 
 .filters { display: flex; align-items: start; justify-content: space-between; gap: var(--gap-m); margin-bottom: var(--gap-l); }
 .filters summary { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 20px; border: 1px solid var(--line); border-radius: var(--round-full); font-size: var(--text-s); font-weight: 700; list-style: none; cursor: pointer; }
@@ -217,6 +236,11 @@ section { margin-top: var(--section); }
 /* 商品の一覧 */
 .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(150px, 22%), 1fr)); gap: clamp(28px, 3.5vw, 44px) clamp(12px, 1.8vw, 24px); }
 .grid a, .grid .gone { display: grid; text-decoration: none; }
+.grid li { position: relative; }
+/* 押せる広さは44px、見える丸は36px。 */
+.grid .heart { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 4px solid transparent; border-radius: 50%; background: rgb(255 255 255 / 0.92) padding-box; color: var(--ink); cursor: pointer; }
+.grid .heart:hover { background-color: var(--ground); box-shadow: inset 0 0 0 1px var(--line); }
+.heart[data-on] svg { fill: currentColor; }
 .frame { display: block; overflow: hidden; border-radius: var(--round-m); background: var(--soft); }
 .frame .image { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .grid a:hover .image { transform: scale(1.05); }
@@ -235,7 +259,7 @@ section { margin-top: var(--section); }
 .shelf .head a { flex: none; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-s); font-weight: 700; }
 .shelf .grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: clamp(140px, 17%, 200px); justify-content: start; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter) 12px; scroll-padding-inline: var(--gutter); }
 .shelf li { scroll-snap-align: start; }
-.hero + .shelf { margin-top: clamp(40px, 5vw, 64px); }
+.hero + .shelf { margin-top: clamp(24px, 3vw, 40px); }
 .shelf + .head { margin-top: var(--section); }
 
 /* 店舗の一覧 */
@@ -255,9 +279,13 @@ section { margin-top: var(--section); }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs a + a::before { content: "/"; display: inline-block; margin-right: 10px; color: var(--mute); }
 .product { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--gap-l) clamp(32px, 5vw, 80px); align-items: start; }
-.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.photos .image { border-radius: var(--round-m); }
-.photos .image:first-child { grid-column: 1 / -1; border-radius: var(--round-l); }
+.photos { position: relative; display: grid; gap: 12px; }
+.strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; border-radius: var(--round-l); }
+.strip .image { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.nth { display: none; }
+.picks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; }
+.picks button { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--round-s); background: none; overflow: hidden; cursor: pointer; }
+.picks [aria-current] { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink); }
 .detail { display: grid; gap: 28px; }
 .detail h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); line-height: 1.35; }
 .detail h2 { margin-bottom: 12px; font-size: 1.0625rem; }
@@ -294,6 +322,12 @@ section { margin-top: var(--section); }
 .part + .part { margin-top: 12px; }
 .buy { display: flex; gap: 12px; }
 .buy .button { flex: 1; }
+/* 入力欄へ移ったとき、留めたボタンの下に隠れないようにする。 */
+html:has(.buy) { scroll-padding-bottom: 96px; }
+/* 選ぶものが多くても、いつも押せるように画面の下に留める。行の中では留まらないので、格子をやめる。 */
+.stack:has(> .act) { display: flex; flex-direction: column; }
+.act { display: flex; flex-direction: column; gap: 12px; }
+.act > :empty { margin-top: -12px; }
 .quantity { display: inline-flex; align-items: center; gap: 10px; font-size: var(--text-s); white-space: nowrap; }
 .quantity select { width: 76px; font-size: var(--text-m); }
 .cards label { grid-template-columns: auto 1fr; }
@@ -494,12 +528,16 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
 
 @media (max-width: 719px) {
   .search { flex-basis: 100%; max-width: none; }
-  .hero { grid-template: auto minmax(0, 1fr) / 1fr; height: 320px; align-items: start; }
-  .hero h1 { font-size: 1.625rem; }
+  .hero { grid-template-columns: 1.35fr 1fr; height: 152px; border-radius: var(--round-m); }
+  .hero h1 { font-size: 1.1875rem; }
   .hero p { display: none; }
-  .hero > div:first-child { padding: 28px 24px 0; }
-  .wall { width: 116%; margin: 88px 0 0 -8%; gap: 12px; }
-  .wall div { gap: 12px; align-content: start; }
+  .onward { min-height: 36px; margin-top: 10px; padding-inline: 16px; }
+  .wall { grid-template-columns: repeat(2, 1fr); width: 124%; gap: 8px; }
+  .wall div { gap: 8px; }
+  .wall div:nth-child(3) { display: none; }
+  .wall .image { border-radius: 12px; }
+  .picks { display: none; }
+  .nth { display: block; position: absolute; right: 12px; bottom: 12px; margin: 0; padding: 2px 12px; border-radius: var(--round-full); background: rgb(24 24 27 / 0.72); color: var(--ground); font-size: var(--text-s); font-weight: 700; }
   .cover { grid-template-columns: 1fr; }
   .shop-cover:has(.cover-photo):has(.cover-photo) { grid-template-columns: 1fr; min-height: 0; }
   .shop-cover:has(.cover-photo) .cover-photo { grid-area: 1 / 1; height: auto; min-height: 0; aspect-ratio: 4 / 3; }
@@ -536,10 +574,16 @@ fieldset:has([name="addressId"][value=""]:checked) .new-address { display: grid;
   .story-body:has(> img):has(> div) { grid-template-columns: 1fr 1fr; }
   .story:nth-of-type(even) .story-body > img { order: 1; }
 }
-@media (min-width: 720px) { .detail { position: sticky; top: 104px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (min-width: 720px) {
+  #products { scroll-margin-top: 104px; }
+  .detail { position: sticky; top: 104px; }
+  .act { position: sticky; bottom: 0; z-index: 1; margin-block: -12px; padding-block: 12px; background: var(--ground); }
+}
+/* 低い画面で留めると、小さな写真が下に切れたままになる。 */
+@media (min-width: 720px) and (min-height: 820px) { .photos { position: sticky; top: 104px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
 @media print {
-  .bar, .footer, .crumbs, .no-print { display: none; }
+  .bar, .ways, .footer, .crumbs, .no-print { display: none; }
   .invoice { max-width: none; padding: 0; border: 0; }
 }

@@ -5,6 +5,7 @@ import { AccountLinks } from "@/components/account-links";
 import { CartLink, CartLinkView } from "@/components/cart-link";
 import { Lantern } from "@/components/icons";
 import { SearchBox, SearchBoxView } from "@/components/search-box";
+import { Ways } from "@/components/ways";
 import { titleOf } from "@/lib/seo";
 import "@fontsource/line-seed-jp/400.css";
 import "@fontsource/line-seed-jp/700.css";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<CartLinkView count={0n} />}><CartLink /></Suspense>
           </nav>
         </header>
+        <nav className="ways" aria-label="特集とカテゴリ"><Suspense><Ways /></Suspense></nav>
         <main id="main">{children}</main>
         <footer className="footer">
           <Link href="/" className="logo"><Lantern />仲見世</Link>

@@ -1,5 +1,6 @@
 import "server-only";
 import { CustomerService } from "@nakamise/contracts/customer/v1/customer_service";
+import { cache } from "react";
 import { callerOf, member, mustMember } from "./caller";
 import { withShownImages } from "./image-tests";
 
@@ -21,6 +22,18 @@ export async function isFavorite(productId: string): Promise<boolean> {
     return false;
   }
 }
+
+/** 一覧のハートのための、入れてある商品のID。ログインしていなければ undefined。分からないときは空にして、一覧は止めない。 */
+export const favoriteIds = cache(async (): Promise<Set<string> | undefined> => {
+  const m = await member().catch((e: unknown) => { console.error(e); return undefined; });
+  if (!m) return undefined;
+  try {
+    return new Set((await as(m, (c, o) => c.listFavorites({}, o), 2_000)).favorites.map((f) => f.productId));
+  } catch (e) {
+    console.error(e);
+    return new Set();
+  }
+});
 
 export async function setFavorite(productId: string, on: boolean) {
   const m = await mustMember();
