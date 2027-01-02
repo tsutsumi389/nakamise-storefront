@@ -4,7 +4,7 @@ import { listFeatures } from "@/lib/features";
 import { lastDay } from "@/lib/format";
 import { ProductImage } from "./product-image";
 
-/** トップに出す特集の入口。特集がなければ何も出さない。 */
+/** トップに出す特集の入口。下の商品が早く見えるよう、低く並べる。特集がなければ何も出さない。 */
 export async function FeatureShelf() {
   const features = await listFeatures(6);
   if (features.length === 0) return null;
@@ -14,15 +14,15 @@ export async function FeatureShelf() {
         <h2>特集</h2>
         <Link href="/features">特集をすべて見る</Link>
       </div>
-      <FeatureList features={features} />
+      <FeatureList features={features} low />
     </section>
   );
 }
 
-/** 1件目を大きく見せる。 */
-export function FeatureList({ features }: { features: FeatureSummary[] }) {
+/** low では、画像を左に小さく置き、横1列に並べる。 */
+export function FeatureList({ features, low }: { features: FeatureSummary[]; low?: boolean }) {
   return (
-    <ul className="features">
+    <ul className={low ? "features low" : "features"}>
       {features.map((f, i) => (
         <li key={f.id}>
           <Link href={`/features/${f.id}`}>

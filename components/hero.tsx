@@ -1,13 +1,14 @@
 import { ProductImage } from "./product-image";
 
-/** トップの大きな絵。いま並んでいる商品の画像を壁のように並べる。画像は飾りなので読み上げない。 */
+/** トップの絵。押すと、すべての商品まで進む。いま並んでいる商品の画像を壁のように並べる。画像は飾りなので読み上げない。 */
 export function Hero({ images }: { images: string[] }) {
   const tiles = images.length > 0 ? Array.from({ length: 9 }, (_, i) => images[i % images.length]) : [];
   return (
-    <div className="hero">
+    <a href="#products" className="hero">
       <div>
         <h1>いろいろな店の品物を、まとめて選べる</h1>
         <p>気になる店の商品を、ひとつの場所で見比べられます。</p>
+        <span className="onward">商品を見る</span>
       </div>
       {tiles.length > 0 && (
         <div className="wall" aria-hidden="true">
@@ -18,6 +19,6 @@ export function Hero({ images }: { images: string[] }) {
           ))}
         </div>
       )}
-    </div>
+    </a>
   );
 }

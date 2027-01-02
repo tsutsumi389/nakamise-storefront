@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useActionState, useOptimistic } from "react";
 import { changeFavorite, changeFavoriteNotice } from "@/app/actions";
 import { HeartIcon } from "./icons";
 
@@ -15,6 +16,26 @@ export function FavoriteButton({ product, on, member }: { product: string; on: b
       <button className="button quiet favorite" name="do" value={on ? "remove" : "add"} disabled={pending} data-on={on || undefined}>
         <HeartIcon />{on ? "お気に入りから外す" : "お気に入りに入れる"}
       </button>
+      {state.error && <p className="error" role="alert">{state.error}</p>}
+    </form>
+  );
+}
+
+/** 一覧の写真の右上に重ねるハート。ログインしていなければ、ログインして同じ画面に戻る。 */
+export function FavoriteHeart({ product, name, on, member }: { product: string; name: string; on: boolean; member: boolean }) {
+  const here = [usePathname(), useSearchParams().toString()].filter(Boolean).join("?");
+  const [shown, show] = useOptimistic(on);
+  const [state, action, pending] = useActionState((before: { error?: string }, form: FormData) => {
+    show(form.get("do") === "add");
+    return changeFavorite(before, form);
+  }, {});
+  const label = `${name}を${shown ? "お気に入りから外す" : "お気に入りに入れる"}`;
+  // /login は先読みさせないため、Link を使わない。
+  if (!member) return <a className="heart" href={`/login?next=${encodeURIComponent(here)}`} aria-label={label} title="お気に入りに入れる"><HeartIcon /></a>;
+  return (
+    <form action={action}>
+      <input type="hidden" name="product" value={product} />
+      <button className="heart" name="do" value={shown ? "remove" : "add"} disabled={pending} data-on={shown || undefined} aria-label={label} title={shown ? "お気に入りから外す" : "お気に入りに入れる"}><HeartIcon /></button>
       {state.error && <p className="error" role="alert">{state.error}</p>}
     </form>
   );

@@ -257,8 +257,8 @@ export async function changeFavorite(_: CartState, form: FormData): Promise<Cart
   } catch (e) {
     return { error: messageOf(e) };
   }
-  revalidatePath("/favorites");
-  revalidatePath(`/products/${id}`);
+  // 同じ商品のハートは、どの画面にも、1つの画面に何度も出る。
+  revalidatePath("/", "layout");
   return {};
 }
 

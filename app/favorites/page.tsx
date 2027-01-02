@@ -19,7 +19,7 @@ export default async function FavoritesPage() {
       <><AccountNav current="/favorites" />
       <div className="empty">
         <h1>お気に入りはまだありません</h1>
-        <p>商品の画面で入れておくと、入荷や値下げをメールで知らせます。</p>
+        <p>商品の写真にあるハートを押しておくと、入荷や値下げをメールで知らせます。</p>
         <Link href="/" className="button">商品を探す</Link>
       </div></>
     );

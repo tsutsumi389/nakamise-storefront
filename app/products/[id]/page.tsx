@@ -6,8 +6,8 @@ import { AddToCart } from "@/components/add-to-cart";
 import { FavoriteButton } from "@/components/favorite-button";
 import { TruckIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
+import { Photos } from "@/components/photos";
 import { ProductGrid } from "@/components/product-grid";
-import { ProductImage } from "@/components/product-image";
 import { RecordView } from "@/components/record-view";
 import { Reviews } from "@/components/reviews";
 import { Stars } from "@/components/stars";
@@ -68,12 +68,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         {category && <Link href={listHref({ category: category.id })}>{category.name}</Link>}
       </nav>
       <article className="product">
-        <div className="photos">
-          <ProductImage src={photos[0]} alt={content.name} eager />
-          {photos.slice(1).map((url, i) => (
-            <ProductImage key={url} src={url} alt={`${content.name}（${i + 2}枚目）`} />
-          ))}
-        </div>
+        <Photos name={content.name} urls={photos} />
         <div className="detail">
           <div>
             {shop && <Link href={`/shops/${shop.id}`} className="badge"><ShopLogo src={shop.design?.logoUrl} />{shop.profile?.name}</Link>}
