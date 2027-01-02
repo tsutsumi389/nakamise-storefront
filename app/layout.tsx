@@ -5,12 +5,13 @@ import { AccountLinks } from "@/components/account-links";
 import { CartLink, CartLinkView } from "@/components/cart-link";
 import { Lantern } from "@/components/icons";
 import { SearchBox, SearchBoxView } from "@/components/search-box";
+import { titleOf } from "@/lib/seo";
 import "@fontsource/line-seed-jp/400.css";
 import "@fontsource/line-seed-jp/700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "仲見世", template: "%s | 仲見世" },
+  title: { default: titleOf(), template: titleOf("%s") },
   description: "いろいろな店の品物をまとめて選べるモール",
 };
 

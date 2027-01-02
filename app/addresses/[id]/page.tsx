@@ -6,9 +6,10 @@ import { AddressForm } from "@/components/address-form";
 import { LoginGate } from "@/components/login-gate";
 import { listAddresses } from "@/lib/addresses";
 import { addressOf } from "@/lib/checkout";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "届け先の入力" };
+export const metadata: Metadata = { title: "届け先の入力", ...unlisted };
 
 /** id が new なら加え、それ以外なら直す。 */
 export default async function AddressPage({ params }: PageProps<"/addresses/[id]">) {

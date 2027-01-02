@@ -6,9 +6,10 @@ import { pointKindLabel } from "@/lib/coupon-text";
 import { points } from "@/lib/format";
 import { dayLabel } from "@/lib/order-text";
 import { getPoints, listPointEntries } from "@/lib/points";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "ポイント" };
+export const metadata: Metadata = { title: "ポイント", ...unlisted };
 
 export default async function PointsPage({ searchParams }: PageProps<"/points">) {
   if (!(await getMember())) return <LoginGate title="ログインしてポイントを見る" next="/points" />;

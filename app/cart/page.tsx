@@ -18,9 +18,10 @@ import { imageOf } from "@/lib/image-test-rules";
 import { answersLabel, partsOf } from "@/lib/options";
 import { issueLabel, unpaidOf } from "@/lib/order-text";
 import { getCart, listOrders } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "カート" };
+export const metadata: Metadata = { title: "カート", ...unlisted };
 
 export default async function CartPage() {
   // 送料を合わせるため、会員は、いつもの届け先へ送るときの額で見せる。

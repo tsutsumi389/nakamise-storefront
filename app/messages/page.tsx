@@ -3,11 +3,12 @@ import Link from "next/link";
 import { AccountNav } from "@/components/account-nav";
 import { LoginGate } from "@/components/login-gate";
 import { dateLabel } from "@/lib/order-text";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 import { listThreads } from "@/lib/support";
 import { threadStatusLabel, topicLabel } from "@/lib/thread-text";
 
-export const metadata: Metadata = { title: "メッセージ" };
+export const metadata: Metadata = { title: "メッセージ", ...unlisted };
 
 export default async function MessagesPage({ searchParams }: PageProps<"/messages">) {
   if (!(await getMember())) return <LoginGate title="ログインしてメッセージを見る" next="/messages" />;

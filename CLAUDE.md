@@ -19,6 +19,7 @@ node --test lib/format.test.ts                 # 1つだけ試す
 - `components/`: 画面の部品。
 - `lib/`: API の呼び出し（`api.ts`、`orders.ts`）、トークン、入力の確認、表示の整形。テストは同じ場所の `*.test.ts`。
 - `proxy.ts`、`lib/security-headers.ts`: すべての画面に付ける、守りのヘッダー。
+- `lib/seo.ts`、`lib/json-ld.ts`、`lib/sitemap.ts`: 検索エンジンに伝える情報。公開する画面を増やしたら、`listedPage`（`lib/listed.ts`）で題と正式なURLを付け、`app/sitemaps/pages` にも足す。本人だけの画面には `unlisted` を付ける。
 - `app/tokens.css`、`app/globals.css`: 見た目の変数と共通の部品。
 
 ## 書き方

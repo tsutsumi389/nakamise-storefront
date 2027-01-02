@@ -8,9 +8,10 @@ import { yen } from "@/lib/format";
 import { getInvoice } from "@/lib/invoices";
 import { dayLabel } from "@/lib/order-text";
 import { resumeOrder } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "請求書" };
+export const metadata: Metadata = { title: "請求書", ...unlisted };
 
 const Taxes = ({ taxes }: { taxes: TaxSummary[] }) => taxes.map((t) => (
   <div key={t.taxCategory}>

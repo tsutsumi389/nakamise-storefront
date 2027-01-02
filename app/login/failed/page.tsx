@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { unlisted } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "ログインできませんでした" };
+export const metadata: Metadata = { title: "ログインできませんでした", ...unlisted };
 
 export default function LoginFailedPage() {
   return (

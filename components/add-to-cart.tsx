@@ -7,10 +7,11 @@ import { type OptionField, optionField } from "@/lib/options";
 
 export type SkuChoice = { id: string; name: string; price: string; stock: string; level: "none" | "few" | "many" };
 
-/** 種類と数量を選んでカートに入れる。種類が1つなら選ばせない。 */
-export function AddToCart({ product, skus, options }: { product: string; skus: SkuChoice[]; options: OptionField[] }) {
+/** 種類と数量を選んでカートに入れる。種類が1つなら選ばせない。chosen は、URLで選ばれた種類。検索エンジンが、種類ごとのURLで案内する。 */
+export function AddToCart({ product, skus, options, chosen }: { product: string; skus: SkuChoice[]; options: OptionField[]; chosen?: string }) {
   const [state, action, pending] = useActionState(addToCart, {});
-  const first = skus.find((s) => s.level !== "none")?.id;
+  const open = skus.filter((s) => s.level !== "none");
+  const first = (open.find((s) => s.id === chosen) ?? open[0])?.id;
   const only = skus.length === 1 ? skus[0] : undefined;
   return (
     <form action={action} className="stack">

@@ -6,9 +6,10 @@ import { LoginGate } from "@/components/login-gate";
 import { ProductImage } from "@/components/product-image";
 import { listFavorites } from "@/lib/favorites";
 import { yen } from "@/lib/format";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "お気に入り" };
+export const metadata: Metadata = { title: "お気に入り", ...unlisted };
 
 export default async function FavoritesPage() {
   if (!(await getMember())) return <LoginGate title="ログインしてお気に入りを見る" next="/favorites" />;

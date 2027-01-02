@@ -7,9 +7,10 @@ import { ProductImage } from "@/components/product-image";
 import { yen } from "@/lib/format";
 import { dateLabel, sellerOrderLabel } from "@/lib/order-text";
 import { listOrders } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "注文履歴" };
+export const metadata: Metadata = { title: "注文履歴", ...unlisted };
 
 export default async function OrdersPage({ searchParams }: PageProps<"/orders">) {
   if (!(await getMember())) return <LoginGate title="ログインして注文を見る" next="/orders" />;

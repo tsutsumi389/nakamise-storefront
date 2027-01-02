@@ -6,9 +6,10 @@ import { LoginGate } from "@/components/login-gate";
 import { StartForm } from "@/components/message-forms";
 import { getProduct, getShop } from "@/lib/api";
 import { resumeOrder } from "@/lib/orders";
+import { unlisted } from "@/lib/seo";
 import { getMember } from "@/lib/session";
 
-export const metadata: Metadata = { title: "店舗に問い合わせる" };
+export const metadata: Metadata = { title: "店舗に問い合わせる", ...unlisted };
 
 export default async function NewMessagePage({ searchParams }: PageProps<"/messages/new">) {
   const params = await searchParams;

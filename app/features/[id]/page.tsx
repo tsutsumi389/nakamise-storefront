@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FeatureImages, FeatureList } from "@/components/features";
+import { JsonLd } from "@/components/json-ld";
 import { ProductGrid } from "@/components/product-grid";
+import { env } from "@/lib/env";
 import { getFeature, getFeaturePage, listFeatures } from "@/lib/features";
 import { lastDay } from "@/lib/format";
+import { breadcrumbs } from "@/lib/json-ld";
+import { listedPage } from "@/lib/listed";
+import { summaryOf } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/features/[id]">): Promise<Metadata> {
   const summary = (await getFeature((await params).id))?.summary;
-  return { title: summary?.title, description: summary?.lead };
+  if (!summary) return {};
+  return listedPage({ path: `/features/${summary.id}`, title: summary.title, description: summaryOf(summary.lead), images: summary.imageUrls });
 }
 
 export default async function FeaturePage({ params }: PageProps<"/features/[id]">) {
@@ -19,6 +25,7 @@ export default async function FeaturePage({ params }: PageProps<"/features/[id]"
   const others = all.filter((f) => f.id !== id).slice(0, 3);
   return (
     <>
+      <JsonLd data={breadcrumbs(env("PUBLIC_URL"), [{ name: "特集", href: "/features" }, { name: summary.title, href: `/features/${id}` }])} />
       <nav className="crumbs" aria-label="いまの場所"><Link href="/">トップ</Link><Link href="/features">特集</Link></nav>
       <div className="cover feature-cover">
         <div>
