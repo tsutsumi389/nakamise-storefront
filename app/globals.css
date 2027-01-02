@@ -208,6 +208,7 @@ section { margin-top: var(--section); }
 .active a:not(.link):hover { background: #3a3a40; }
 .filter { display: flex; flex-wrap: wrap; align-items: end; gap: 20px var(--gap-l); margin-top: 12px; padding: 20px 24px; border-radius: var(--round-m); background: var(--soft); }
 .filter legend { margin-bottom: 6px; font-size: var(--text-s); }
+.filter .plain .row { gap: 0 24px; }
 .filter .range { font-size: var(--text-s); white-space: nowrap; }
 .filter .range input, .sort select { height: 48px; padding: 0 16px; border: 1px solid #8a8a94; border-radius: var(--round-s); background: var(--ground); color: inherit; font: inherit; }
 .filter .button.quiet { background: var(--ground); }
