@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SortOrder } from "@nakamise/contracts/search/v1/search_service";
-import { activeFilters, canPersonalize, isFiltered, readSearch, searchParams } from "./search.ts";
+import { GiftService, SortOrder } from "@nakamise/contracts/search/v1/search_service";
+import { activeFilters, canPersonalize, giftServices, isFiltered, isNewSearch, noFilters, readSearch, searchParams } from "./search.ts";
 
 test("URLの条件を読み、同じURLに戻せる", () => {
-  const params = { q: "湯のみ", category: "c", sort: "cheap", min: "500", max: "3000", stock: "1", rating: "40", page: "t", seen: "3" };
+  const params = { q: "湯のみ", category: "c", sort: "cheap", min: "500", max: "3000", stock: "1", rating: "40", engraving: "1", noshi: "1", page: "t", seen: "3" };
   const s = readSearch(params);
   assert.equal(s.sort, SortOrder.PRICE_ASC);
   assert.equal(s.min, 500n);
@@ -42,4 +42,18 @@ test("見た回数は、続きのページにだけ付ける", () => {
   assert.equal(readSearch({ q: "皿", page: "24", seen: "0" }).seen, 0);
   assert.equal(readSearch({ q: "皿", page: "24", seen: "x" }).seen, undefined);
   assert.equal(searchParams({ q: "皿", seen: 3 }).seen, undefined);
+});
+
+test("名入れとのしで絞り込み、1つずつ外せる", () => {
+  const s = readSearch({ engraving: "1", noshi: "1" });
+  assert.deepEqual(giftServices(s), [GiftService.ENGRAVING, GiftService.NOSHI]);
+  assert.deepEqual(activeFilters(s).map((f) => f.text), ["名入れできる", "のし対応"]);
+  assert.deepEqual(giftServices({ ...s, ...activeFilters(s)[0]?.without }), [GiftService.NOSHI]);
+  assert.equal(isFiltered({ ...s, ...noFilters }), false);
+  assert.deepEqual(giftServices(readSearch({ noshi: "yes" })), []);
+});
+
+test("言葉を入れて探したときだけ、探された言葉として数える", () => {
+  assert.equal(isNewSearch(readSearch({ q: "皿" })), true);
+  for (const more of [{ q: "" }, { page: "24" }, { noshi: "1" }, { category: "c" }, { sort: "new" }]) assert.equal(isNewSearch(readSearch({ q: "皿", ...more })), false);
 });
